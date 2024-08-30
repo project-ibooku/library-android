@@ -12,5 +12,5 @@ object Domain {
 }
 
 object UrlLink {
-    const val CENTRAL_HOMEPAGE_URL = "http://removed-server-address.invalid/"
+    const val CENTRAL_HOMEPAGE_URL = "https://www.nl.go.kr/"
 }
