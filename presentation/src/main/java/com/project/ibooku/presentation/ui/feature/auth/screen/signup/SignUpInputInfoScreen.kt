@@ -196,7 +196,7 @@ fun SignUpInputInfoScreenBody(
                             fontFamily = notosanskr,
                             platformStyle = PlatformTextStyle(includeFontPadding = false)
                         ),
-                        maxLines = 1,
+                        singleLine = true,
                         onValueChange = onNicknameChanged,
                         colors = TextFieldDefaults.colors(
                             unfocusedContainerColor = Transparent,
