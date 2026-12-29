@@ -88,7 +88,7 @@ class BookDetailViewModel @Inject constructor(
             getBookReviewListUseCase(
                 isbn = isbn,
                 isSpoilerNone = _state.value.isSpoilerExcluded,
-                sortType = "NEW",
+                sortType = "new",
             ).collect { result ->
                 when (result) {
                     is Resources.Loading -> {
