@@ -8,6 +8,20 @@ plugins {
 val configValue: (String) -> String by rootProject.extra
 val buildConfigString: (String) -> String by rootProject.extra
 
+// 자동 릴리스에서만 VERSION_CODE를 넘긴다. 없으면 기존 버전(1, 1.0)을 쓴다.
+val releaseVersionCode = providers.environmentVariable("VERSION_CODE").orNull
+    ?.let { requireNotNull(it.toIntOrNull()?.takeIf { code -> code > 0 }) { "VERSION_CODE가 올바르지 않습니다: $it" } }
+
+// 서명 정보가 모두 있으면 release APK에 서명하고, 하나도 없으면 서명하지 않은 APK를 만든다.
+val signingKeys = listOf(
+    "RELEASE_KEYSTORE_FILE", "RELEASE_KEYSTORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD"
+)
+val missingSigningKeys = signingKeys.filter { configValue(it).isEmpty() }
+val hasReleaseSigning = missingSigningKeys.isEmpty()
+require(hasReleaseSigning || missingSigningKeys.size == signingKeys.size) {
+    "release 서명 설정이 일부만 있습니다. 빠진 항목: ${missingSigningKeys.joinToString()}"
+}
+
 android {
     namespace = "com.project.ibu"
     compileSdk = 36
@@ -16,8 +30,8 @@ android {
         applicationId = "com.project.ibu"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = releaseVersionCode ?: 1
+        versionName = releaseVersionCode?.let { "1.0.$it" } ?: "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -31,8 +45,20 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(configValue("RELEASE_KEYSTORE_FILE"))
+                storePassword = configValue("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = configValue("RELEASE_KEY_ALIAS")
+                keyPassword = configValue("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
