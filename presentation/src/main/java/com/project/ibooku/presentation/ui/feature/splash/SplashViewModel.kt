@@ -1,13 +1,10 @@
 package com.project.ibooku.presentation.ui.feature.splash
 
 import android.content.Context
-import android.content.SharedPreferences
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.project.ibooku.core.preferences.PreferenceName
-import com.project.ibooku.core.preferences.UserPreferenceKeys
-import com.project.ibooku.core.util.EncryptionUtil
+import com.project.ibooku.core.preferences.SavedUser
+import com.project.ibooku.core.preferences.UserPreferenceStore
 import com.project.ibooku.core.util.Resources
 import com.project.ibooku.core.util.UserSetting
 import com.project.ibooku.domain.usecase.user.LoginUseCase
@@ -23,46 +20,26 @@ class SplashViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val loginUseCase: LoginUseCase
 ) : ViewModel() {
-    private val userSharedPreferences: SharedPreferences = context.getSharedPreferences(PreferenceName.USER_PREFERENCE, Context.MODE_PRIVATE)
+    private val userPreferenceStore = UserPreferenceStore(context)
 
     private val _state = MutableStateFlow(SplashState())
     val state get() = _state.asStateFlow()
 
 
     init {
-        val preferencesEmail = userSharedPreferences.getString(UserPreferenceKeys.EMAIL, null)
-        if(preferencesEmail != null){
-            UserSetting.email = EncryptionUtil.decrypt(preferencesEmail)
-        }
-        val preferencesNickname = userSharedPreferences.getString(UserPreferenceKeys.NICKNAME, null)
-        if(preferencesNickname != null){
-            UserSetting.nickname = EncryptionUtil.decrypt(preferencesNickname)
-        }
-        val preferencesBirth = userSharedPreferences.getString(UserPreferenceKeys.BIRTH, null)
-        if(preferencesBirth != null){
-            UserSetting.birth = EncryptionUtil.decrypt(preferencesBirth)
-        }
-        val preferencesGender = userSharedPreferences.getString(UserPreferenceKeys.GENDER, null)
-        if(preferencesGender != null){
-            UserSetting.gender = EncryptionUtil.decrypt(preferencesGender)
-        }
-        val preferencesAutoLogin = userSharedPreferences.getBoolean(UserPreferenceKeys.AUTO_LOGIN, false)
-        if(preferencesGender != null){
-            UserSetting.isAutoLogin = preferencesAutoLogin
-        }
+        val savedUser = userPreferenceStore.load()
+        UserSetting.update(savedUser)
 
-        requestSplashLogin()
+        requestSplashLogin(savedUser.password)
     }
 
     /**
      * 스플래시 화면 로그인 요청 함수
      */
-    private fun requestSplashLogin() {
+    private fun requestSplashLogin(password: String) {
         viewModelScope.launch {
             if(UserSetting.isAutoLogin){
-                val preferencesPassword = userSharedPreferences.getString(UserPreferenceKeys.PASSWORD, "") ?: ""
-                if(preferencesPassword.isNotEmpty()){
-                    val password = EncryptionUtil.decrypt(preferencesPassword)
+                if(password.isNotEmpty()){
                     loginUseCase(
                         email = UserSetting.email,
                         password = password
@@ -77,21 +54,24 @@ class SplashViewModel @Inject constructor(
                             is Resources.Success -> {
                                 result.data?.let {
                                     if(it.isSuccess){
-                                        userSharedPreferences.edit().apply {
-                                            putString(UserPreferenceKeys.EMAIL, it.email!!.parseEncryptedStr())
-                                            putString(UserPreferenceKeys.PASSWORD, password.parseEncryptedStr())
-                                            putString(UserPreferenceKeys.NICKNAME, it.nickname!!.parseEncryptedStr())
-                                            putString(UserPreferenceKeys.BIRTH, it.birth!!.parseEncryptedStr())
-                                            putString(UserPreferenceKeys.GENDER, it.gender!!.parseEncryptedStr())
-                                            putBoolean(UserPreferenceKeys.AUTO_LOGIN, true)
-                                        }.apply()
+                                        val user = SavedUser(
+                                            email = it.email.orEmpty(),
+                                            password = password,
+                                            nickname = it.nickname.orEmpty(),
+                                            birth = it.birth.orEmpty(),
+                                            gender = it.gender.orEmpty(),
+                                            isAutoLogin = true
+                                        )
+                                        userPreferenceStore.save(user)
+                                        UserSetting.update(user)
                                     }
                                     _state.value = _state.value.copy(isLoginSuccess = it.isSuccess)
                                 }
                             }
 
                             is Resources.Error -> {
-                                _state.value = _state.value.copy(isLoading = false)
+                                // 서버에 연결할 수 없을 때 스플래시에 머물지 않고 로그인 화면으로 보낸다.
+                                _state.value = _state.value.copy(isLoading = false, isLoginSuccess = false)
                             }
                         }
                     }
@@ -106,9 +86,5 @@ class SplashViewModel @Inject constructor(
                 )
             }
         }
-    }
-
-    private fun String.parseEncryptedStr(): String{
-        return EncryptionUtil.encrypt(plainText = this)
     }
 }
