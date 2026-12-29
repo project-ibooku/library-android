@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.jetbrains.kotlin.android)
@@ -10,8 +8,17 @@ plugins {
     id(libs.plugins.jetbrains.kotlin.kapt.get().pluginId)
 }
 
-val properties = Properties()
-properties.load(project.rootProject.file("local.properties").inputStream())
+val configValue: (String) -> String by rootProject.extra
+val buildConfigString: (String) -> String by rootProject.extra
+
+// 서버 주소가 없어도 빌드는 되도록, 실제로 존재할 수 없는 주소(.invalid)를 대신 넣는다.
+val baseUrl = configValue("IBOOKU_BASE_URL").ifEmpty {
+    logger.warn("IBOOKU_BASE_URL이 없어 서버에 연결할 수 없는 앱이 만들어집니다. .env.example을 참고하세요.")
+    "https://ibooku-base-url-not-set.invalid/"
+}.let { if (it.endsWith("/")) it else "$it/" }
+require(baseUrl.startsWith("https://") || baseUrl.startsWith("http://")) {
+    "IBOOKU_BASE_URL은 https:// 로 시작하는 주소여야 합니다."
+}
 
 android {
     namespace = "com.project.ibooku.data"
@@ -23,9 +30,10 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
 
-        buildConfigField("String", "NARU_API_KEY", properties.getProperty("NARU_API_KEY"))
-        buildConfigField("String", "CENTRAL_API_KEY", properties.getProperty("CENTRAL_API_KEY"))
-        buildConfigField("String", "TMAP_CLIENT_API_KEY", properties.getProperty("TMAP_CLIENT_API_KEY"))
+        buildConfigField("String", "IBOOKU_BASE_URL", buildConfigString(baseUrl))
+        buildConfigField("String", "NARU_API_KEY", buildConfigString(configValue("NARU_API_KEY")))
+        buildConfigField("String", "CENTRAL_API_KEY", buildConfigString(configValue("CENTRAL_API_KEY")))
+        buildConfigField("String", "TMAP_CLIENT_API_KEY", buildConfigString(configValue("TMAP_CLIENT_API_KEY")))
     }
 
     buildFeatures {
@@ -45,6 +53,15 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        // Timber 4.x에 포함된 검사기는 현재 AGP와 호환되지 않아 검사 도중 오류(LintError)를 낸다.
+        disable += listOf(
+            "LogNotTimber", "StringFormatInTimber", "ThrowableNotAtBeginning",
+            "BinaryOperationInTimber", "TimberArgCount", "TimberArgTypes",
+            "TimberTagLength", "TimberExceptionLogging"
+        )
     }
 
     kotlinOptions {

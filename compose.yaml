@@ -1,0 +1,13 @@
+services:
+  build:
+    build: .
+    platform: linux/amd64
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - .:/workspace
+      - gradle-cache:/gradle
+
+volumes:
+  gradle-cache:
