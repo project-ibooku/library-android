@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
@@ -7,8 +5,8 @@ plugins {
     id(libs.plugins.jetbrains.kotlin.kapt.get().pluginId)
 }
 
-val properties = Properties()
-properties.load(project.rootProject.file("local.properties").inputStream())
+val configValue: (String) -> String by rootProject.extra
+val buildConfigString: (String) -> String by rootProject.extra
 
 android {
     namespace = "com.project.ibu"
@@ -26,8 +24,8 @@ android {
             useSupportLibrary = true
         }
 
-        buildConfigField("String", "NAVER_CLIENT_API_KEY_ID", properties.getProperty("NAVER_CLIENT_API_KEY_ID"))
-        buildConfigField("String", "NAVER_CLIENT_API_KEY", properties.getProperty("NAVER_CLIENT_API_KEY"))
+        buildConfigField("String", "NAVER_CLIENT_API_KEY_ID", buildConfigString(configValue("NAVER_CLIENT_API_KEY_ID")))
+        buildConfigField("String", "NAVER_CLIENT_API_KEY", buildConfigString(configValue("NAVER_CLIENT_API_KEY")))
     }
 
     buildFeatures {

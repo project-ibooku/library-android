@@ -30,29 +30,33 @@ object ServiceModule {
         level = HttpLoggingInterceptor.Level.BODY
     }
 
-    private fun getMatchedHttpClient(apiKey: String? = null): OkHttpClient =
+    /** 요청에 인증키를 붙이는 방식이 서로 다른 API 종류 */
+    private enum class ApiType { GENERAL, NARU, CENTRAL, T_MAP }
+
+    private fun getMatchedHttpClient(apiType: ApiType = ApiType.GENERAL): OkHttpClient =
         OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor)
             .addInterceptor { chain ->
                 val requestBuilder = chain.request().newBuilder()
                     .addHeader("Content-Type", "application/json")
 
-                if(apiKey == BuildConfig.TMAP_CLIENT_API_KEY){
+                if (apiType == ApiType.T_MAP) {
                     requestBuilder.addHeader("appKey", BuildConfig.TMAP_CLIENT_API_KEY)
                 }
 
                 val httpUrl = chain.request()
                     .url
                     .newBuilder().apply {
-                        when (apiKey) {
-                            BuildConfig.NARU_API_KEY -> {
-                                addQueryParameter("authKey", apiKey)
+                        when (apiType) {
+                            ApiType.NARU -> {
+                                addQueryParameter("authKey", BuildConfig.NARU_API_KEY)
                                 addQueryParameter("format", "json")
                             }
-                            BuildConfig.CENTRAL_API_KEY -> {
-                                addQueryParameter("key", apiKey)
+                            ApiType.CENTRAL -> {
+                                addQueryParameter("key", BuildConfig.CENTRAL_API_KEY)
                                 addQueryParameter("apiType", "json")
                             }
+                            else -> Unit
                         }
                     }.build()
 
@@ -71,7 +75,7 @@ object ServiceModule {
     fun provideNaruService(): NaruService {
         val naruRetrofit = Retrofit.Builder()
             .baseUrl(Domain.INFORMATION_NARU)
-            .client(getMatchedHttpClient(apiKey = BuildConfig.NARU_API_KEY))
+            .client(getMatchedHttpClient(ApiType.NARU))
             .addCallAdapterFactory(ApiResponseCallAdapterFactory.create())
             .addConverterFactory(GsonConverterFactory.create())
             .build()
@@ -83,7 +87,7 @@ object ServiceModule {
     fun provideCentralService(): CentralService {
         val centralRetrofit = Retrofit.Builder()
             .baseUrl(Domain.CENTRAL)
-            .client(getMatchedHttpClient(apiKey = BuildConfig.CENTRAL_API_KEY))
+            .client(getMatchedHttpClient(ApiType.CENTRAL))
             .addCallAdapterFactory(ApiResponseCallAdapterFactory.create())
             .addConverterFactory(GsonConverterFactory.create())
             .build()
@@ -131,7 +135,7 @@ object ServiceModule {
     fun provideTMapService(): TMapService {
         val generalRetrofit = Retrofit.Builder()
             .baseUrl(Domain.T_MAP)
-            .client(getMatchedHttpClient(apiKey = BuildConfig.TMAP_CLIENT_API_KEY))
+            .client(getMatchedHttpClient(ApiType.T_MAP))
             .addCallAdapterFactory(ApiResponseCallAdapterFactory.create())
             .addConverterFactory(GsonConverterFactory.create(
                 GsonBuilder()

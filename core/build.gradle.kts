@@ -1,14 +1,9 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.jetbrains.kotlin.android)
 //    alias(libs.plugins.dagger.hilt.android)
     id(libs.plugins.jetbrains.kotlin.kapt.get().pluginId)
 }
-
-val properties = Properties()
-properties.load(project.rootProject.file("local.properties").inputStream())
 
 android {
     namespace = "com.project.ibooku.core"
@@ -19,13 +14,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
-
-        buildConfigField("String", "NARU_API_KEY", properties.getProperty("NARU_API_KEY"))
-        buildConfigField("String", "CENTRAL_API_KEY", properties.getProperty("CENTRAL_API_KEY"))
-    }
-
-    buildFeatures {
-        buildConfig = true
     }
 
     buildTypes {
