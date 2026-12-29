@@ -101,11 +101,21 @@ debug 빌드는 에뮬레이터에서 로컬 서버에 연결할 수 있도록 `
 | 상황 | 동작 |
 | --- | --- |
 | Pull Request | 테스트, lint, 빌드만 실행합니다. Secrets는 사용하지 않습니다 |
-| `main`에 반영 | 테스트와 빌드를 통과하면 서명된 APK를 새 [Release](../../releases)로 등록합니다 |
+| `main`에 반영 | 테스트와 빌드를 실행합니다. `RELEASE_ENABLED`가 `true`이면 서명된 APK를 새 [Release](../../releases)로 등록합니다 |
 | 문서만 변경 | 실행하지 않습니다 |
 | 수동 실행 | Actions의 `Release`에서 `main`을 선택해 실행합니다 |
 
-Release마다 APK, SHA-256 파일, 변경 내역이 올라가며 이전 Release는 그대로 남습니다. 버전은 `1.0.<versionCode>`이고 versionCode는 매번 커집니다. 아래 Secrets가 하나라도 없으면 빠진 이름을 출력하고 Release를 만들지 않은 채 실패합니다.
+Release마다 APK, SHA-256 파일, 변경 내역이 올라가며 이전 Release는 그대로 남습니다. 버전은 `1.0.<versionCode>`이고 versionCode는 매번 커집니다.
+
+### Release 켜기
+
+Release는 기본적으로 꺼져 있습니다. 배포할 서버와 아래 Secrets를 준비한 뒤 저장소 변수 `RELEASE_ENABLED`를 `true`로 설정하세요. 값이 `true`가 아니면 Release 단계를 건너뛰며 실패로 표시하지 않습니다.
+
+```sh
+gh variable set RELEASE_ENABLED --body true
+```
+
+켠 상태에서 Secrets가 하나라도 없으면 빠진 이름을 출력하고 Release를 만들지 않은 채 실패합니다.
 
 ### 서명 키 만들기
 
