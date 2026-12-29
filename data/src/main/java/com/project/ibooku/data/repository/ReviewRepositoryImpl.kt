@@ -56,7 +56,7 @@ class ReviewRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 
     override suspend fun getBookReviewList(
@@ -108,7 +108,7 @@ class ReviewRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 
     override suspend fun getNearReviewList(
@@ -127,7 +127,7 @@ class ReviewRepositoryImpl @Inject constructor(
                 if (data == null) {
                     emit(Resources.Loading(false))
                 } else {
-                    val resList = data.map { model ->
+                    val resList = data.filterNotNull().map { model ->
                         with(model) {
                             ReviewListModel(
                                 id = id,
@@ -158,6 +158,6 @@ class ReviewRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 }

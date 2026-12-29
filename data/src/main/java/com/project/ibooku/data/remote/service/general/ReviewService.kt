@@ -27,5 +27,5 @@ interface ReviewService {
         @Query("email") email: String,
         @Query("lat") lat: Double,
         @Query("lon") lng: Double
-    ): ApiResponse<List<ResNearReview>>
+    ): ApiResponse<List<ResNearReview?>> // 책 정보를 찾지 못한 리뷰는 null로 온다.
 }

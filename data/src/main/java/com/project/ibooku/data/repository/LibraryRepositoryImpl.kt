@@ -64,7 +64,7 @@ class LibraryRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 
 
@@ -118,7 +118,7 @@ class LibraryRepositoryImpl @Inject constructor(
                 emit(Resources.Loading(false))
             }
 
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 
 }
