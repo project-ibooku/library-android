@@ -50,11 +50,6 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
-    // retrofit2
-    implementation(libs.retrofit2)
-    implementation(libs.retrofit2.converter.gson)
-    implementation(libs.okhttp3.logging.interceptor)
-
 //    // hilt
 //    implementation(libs.hilt.android)
 //    kapt(libs.hilt.android.compiler)

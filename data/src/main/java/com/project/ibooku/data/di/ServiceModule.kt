@@ -1,5 +1,6 @@
 package com.project.ibooku.data.di
 
+import android.util.Log
 import com.google.gson.GsonBuilder
 import com.project.ibooku.data.BuildConfig
 import com.project.ibooku.data.remote.Domain
@@ -16,8 +17,8 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
@@ -26,8 +27,14 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 object ServiceModule {
-    private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
+    // 주소에는 이메일, 위치, 인증키가, 본문에는 비밀번호가 들어가므로 디버그 빌드에서 처리 결과만 남긴다.
+    private val loggingInterceptor = Interceptor { chain ->
+        val request = chain.request()
+        val response = chain.proceed(request)
+        if (BuildConfig.DEBUG) {
+            Log.d("server-response", "${request.method} ${request.url.encodedPath} ${response.code}")
+        }
+        response
     }
 
     /** 요청에 인증키를 붙이는 방식이 서로 다른 API 종류 */
