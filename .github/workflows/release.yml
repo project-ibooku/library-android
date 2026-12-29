@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    # 문서만 바뀐 경우에는 실행하지 않는다.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".env.example"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 버전 번호가 겹치지 않도록 한 번에 하나만 실행한다.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: 서명된 APK 빌드
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+      RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+      RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+      RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+      IBOOKU_BASE_URL: ${{ secrets.IBOOKU_BASE_URL }}
+      NAVER_CLIENT_API_KEY_ID: ${{ secrets.NAVER_CLIENT_API_KEY_ID }}
+      NARU_API_KEY: ${{ secrets.NARU_API_KEY }}
+      CENTRAL_API_KEY: ${{ secrets.CENTRAL_API_KEY }}
+      TMAP_CLIENT_API_KEY: ${{ secrets.TMAP_CLIENT_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # 이전 Release 태그와 변경 내역을 찾는 데 필요하다.
+          persist-credentials: false
+
+      - name: Secrets 확인
+        run: scripts/release/check-config.sh
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: 서명된 APK 빌드
+        run: |
+          export RELEASE_KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$RELEASE_KEYSTORE_FILE"' EXIT
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RELEASE_KEYSTORE_FILE"
+          VERSION_CODE="$(scripts/release/next-version-code.sh "$GITHUB_RUN_NUMBER")"
+          export VERSION_CODE
+          ./gradlew --no-daemon assembleRelease
+
+      - name: 서명 확인과 Release 파일 준비
+        run: scripts/release/prepare-release.sh release-files
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: release-files/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: GitHub Release 등록
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: release-files
+
+      - name: Release 등록
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd release-files
+          sha256sum --check ./*.sha256
+          VERSION="$(cat version.txt)"
+          gh release create "v$VERSION" ./*.apk ./*.sha256 \
+            --target "$GITHUB_SHA" \
+            --title "I Book U(아이북유) $VERSION" \
+            --notes-file notes.md
