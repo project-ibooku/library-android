@@ -36,7 +36,7 @@
 | `data` | Retrofit 서비스, 저장소 구현, 서버 주소와 API 키 |
 | `core` | 공통 코드, 사용자 정보 암호화 저장 |
 
-백엔드 서버, 도서관 정보나루(인기 대출 도서), 국립중앙도서관(연관 검색어), TMAP(도보 경로), 네이버 지도를 사용합니다.
+앱은 백엔드 서버와 네이버 지도에 연결합니다. 도서관 정보나루(인기 대출 도서), 국립중앙도서관(연관 검색어), TMAP(도보 경로)은 백엔드가 대신 호출하므로 앱에는 해당 API 키가 없습니다.
 
 ## 빌드
 
@@ -71,20 +71,24 @@ Gradle 힙과 이미지 크기 때문에 Docker에 메모리 4GB 이상을 권�
 | --- | --- | --- |
 | `IBOOKU_BASE_URL` | 백엔드 서버 주소. 예: `https://api.example.com:8080/` | 직접 운영하는 백엔드 주소 |
 | `NAVER_CLIENT_API_KEY_ID` | 네이버 지도 표시 | [네이버 클라우드 플랫폼](https://www.ncloud.com) 콘솔의 Maps에서 Application을 등록하고 Dynamic Map을 선택한 뒤, 인증 정보의 키 ID를 복사합니다. [공식 안내](https://navermaps.github.io/android-map-sdk/guide-ko/1.html) |
-| `NARU_API_KEY` | 인기 대출 도서 | [도서관 정보나루](https://www.data4library.kr/apiUtilization)에 가입한 뒤 인증키를 신청합니다 |
-| `CENTRAL_API_KEY` | 연관 검색어 | [국립중앙도서관 Open API](https://www.nl.go.kr/NL/contents/N31101010000.do)에 가입한 뒤 인증키를 신청하고 담당자 승인을 받습니다 |
-| `TMAP_CLIENT_API_KEY` | 도보 경로 | [SK open API](https://openapi.sk.com)에 가입해 TMAP 상품을 신청하고, 대시보드의 앱에서 appKey를 복사합니다 |
 
 debug 빌드는 에뮬레이터에서 로컬 서버에 연결할 수 있도록 `http://10.0.2.2`와 `http://localhost`를 허용합니다. 그 밖의 서버는 HTTPS여야 합니다.
 
-### API 키 제한
+### 백엔드 요구 사항
 
-앱에 넣은 키는 APK에서 누구나 추출할 수 있습니다. 배포하기 전에 키마다 다음을 확인하세요.
+다음 API를 제공하는 백엔드가 **먼저 배포되어 있어야** 합니다. 이전 버전의 백엔드에 연결하면 연관 검색어, 인기 대출 도서, 도보 경로가 표시되지 않습니다.
 
-| 키 | 제한 방법 |
+| API | 기능 |
 | --- | --- |
-| 네이버 지도 | Application의 **Android 앱 패키지 이름**에 `com.project.ibu`만 등록합니다. 등록하지 않은 패키지는 인증에 실패합니다(401). 앱 서명까지 제한하는 방법은 공식 문서에서 확인되지 않으므로 사용 한도와 알림도 설정하세요 |
-| 정보나루, 국립중앙도서관, TMAP | 패키지나 서명으로 제한하는 방법이 공식 안내에서 확인되지 않습니다. 앱에 넣지 말고 백엔드가 대신 호출하도록 옮기는 것이 안전합니다. 그전까지는 배포용 키를 따로 발급하고 사용량을 확인하세요 |
+| `GET /external/keywords` | 연관 검색어 |
+| `GET /external/popular-books` | 인기 대출 도서 |
+| `POST /external/pedestrian-route` | 도보 경로 |
+
+정보나루, 국립중앙도서관, TMAP 키는 백엔드에 설정합니다. 이전에 `local.properties`에 적은 `NARU_API_KEY`, `CENTRAL_API_KEY`, `TMAP_CLIENT_API_KEY`는 더 이상 읽지 않으므로 지워도 됩니다.
+
+### 네이버 지도 키 제한
+
+앱에 넣은 네이버 지도 키 ID는 APK에서 누구나 추출할 수 있습니다. 배포하기 전에 Application의 **Android 앱 패키지 이름**에 `com.project.ibu`만 등록하세요. 등록하지 않은 패키지는 인증에 실패합니다(401). 앱 서명까지 제한하는 방법은 공식 문서에서 확인되지 않으므로 사용 한도와 알림도 설정하세요.
 
 ## APK 자동 릴리스
 
@@ -117,9 +121,6 @@ gh secret set RELEASE_KEY_ALIAS
 gh secret set RELEASE_KEY_PASSWORD
 gh secret set IBOOKU_BASE_URL
 gh secret set NAVER_CLIENT_API_KEY_ID
-gh secret set NARU_API_KEY
-gh secret set CENTRAL_API_KEY
-gh secret set TMAP_CLIENT_API_KEY
 ```
 
 `IBOOKU_BASE_URL`은 `https://`로 시작해야 합니다.
