@@ -12,6 +12,6 @@ data class ReviewListModel(
     val lat: Double?,
     val lng: Double?,
     val point: Double,
-    val createdAt: String,
+    val createdAt: String?,
     val writer: Boolean,
 )

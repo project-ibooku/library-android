@@ -104,7 +104,7 @@ class LibraryViewModel @Inject constructor(
                                         webSite = it.website,
                                         lat = it.lat,
                                         lng = it.lng,
-                                        isBookExist = it.bookExist,
+                                        loanStatus = it.loanStatus,
                                     )
                                 }
                                 _state.value = _state.value.copy(nearLibraryList = resultList)

@@ -5,6 +5,7 @@ import com.project.ibooku.data.remote.service.general.BookService
 import com.project.ibooku.domain.model.book.BookInfoModel
 import com.project.ibooku.domain.model.book.BookSearchListModel
 import com.project.ibooku.domain.model.book.LibraryInfoModel
+import com.project.ibooku.domain.model.book.LoanStatus
 import com.project.ibooku.domain.respository.BookRepository
 import com.skydoves.sandwich.suspendOnError
 import com.skydoves.sandwich.suspendOnException
@@ -112,7 +113,7 @@ class BookRepositoryImpl @Inject constructor(
                                 lat = it.lat,
                                 lng = it.lon,
                                 distance = it.distance,
-                                bookExist = it.bookExist,
+                                loanStatus = LoanStatus.of(it.loanStatus, it.bookExist),
                             )
                     }
                     emit(Resources.Success(data = res))

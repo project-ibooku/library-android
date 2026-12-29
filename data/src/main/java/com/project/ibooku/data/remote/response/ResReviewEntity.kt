@@ -14,6 +14,6 @@ data class ResReviewEntity(
     @SerializedName("lat") val lat: Double?,
     @SerializedName("lon") val lng: Double?,
     @SerializedName("point") val point: Double,
-    @SerializedName("createdAt") val createdAt: String,
+    @SerializedName("createdAt") val createdAt: String?,
     @SerializedName("writer") val writer: Boolean,
 )

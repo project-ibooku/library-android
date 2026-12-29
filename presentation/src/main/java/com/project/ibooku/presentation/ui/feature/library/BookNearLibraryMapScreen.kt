@@ -74,6 +74,7 @@ import com.naver.maps.map.compose.PathOverlay
 import com.naver.maps.map.compose.rememberCameraPositionState
 import com.naver.maps.map.compose.rememberFusedLocationSource
 import com.naver.maps.map.overlay.OverlayImage
+import com.project.ibooku.domain.model.book.LoanStatus
 import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
 import com.project.ibooku.presentation.ui.base.ErrorDialog
@@ -243,7 +244,13 @@ fun BookNearLibraryMapScreen(
                                         isSheetOpen = true
                                         false
                                     },
-                                    icon = OverlayImage.fromResource(if (library.isBookExist) R.drawable.ic_marker_library_enable else R.drawable.ic_marker_library_disable)
+                                    icon = OverlayImage.fromResource(
+                                        when (library.loanStatus) {
+                                            LoanStatus.AVAILABLE -> R.drawable.ic_marker_library_enable
+                                            LoanStatus.NOT_AVAILABLE -> R.drawable.ic_marker_library_disable
+                                            LoanStatus.UNKNOWN -> R.drawable.ic_marker_library_unknown
+                                        }
+                                    )
                                 )
 
                             }
@@ -487,6 +494,26 @@ fun LibraryBottomSheet(
                         includeFontPadding = false
                     )
                 )
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 22.dp),
+                text = stringResource(
+                    id = when (libraryItem.loanStatus) {
+                        LoanStatus.AVAILABLE -> R.string.book_near_library_loan_available
+                        LoanStatus.NOT_AVAILABLE -> R.string.book_near_library_loan_not_available
+                        LoanStatus.UNKNOWN -> R.string.book_near_library_loan_unknown
+                    }
+                ),
+                fontSize = 14.sp,
+                color = if (libraryItem.loanStatus == LoanStatus.AVAILABLE) SkyBlue10 else Gray40,
+                fontWeight = FontWeight.Medium,
+                fontFamily = notosanskr,
+                style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false))
             )
 
             LibrarySheetSubInfoBody(

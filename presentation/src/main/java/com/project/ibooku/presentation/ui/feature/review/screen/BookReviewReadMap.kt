@@ -273,14 +273,33 @@ fun ReviewBottomSheet(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
+                reviewItem.datetime?.let { datetime ->
+                    Text(
+                        text = Datetime.getReviewDateTime(
+                            context = LocalContext.current,
+                            targetDateTime = datetime
+                        ),
+                        color = Gray30,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = notosanskr,
+                        style = TextStyle(
+                            platformStyle = PlatformTextStyle(
+                                includeFontPadding = false
+                            )
+                        )
+                    )
+                }
+            }
+
+            if (reviewItem.bookTitle.isNotBlank()) {
+                Spacer(modifier = Modifier.height(6.dp))
+
                 Text(
-                    text = Datetime.getReviewDateTime(
-                        context = LocalContext.current,
-                        targetDateTime = reviewItem.datetime
-                    ),
-                    color = Gray30,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
+                    text = reviewItem.bookTitle,
+                    color = Black,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = notosanskr,
                     style = TextStyle(
                         platformStyle = PlatformTextStyle(
@@ -290,35 +309,22 @@ fun ReviewBottomSheet(
                 )
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            if (reviewItem.bookAuthors.isNotBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
 
-            Text(
-                text = reviewItem.bookTitle,
-                color = Black,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = notosanskr,
-                style = TextStyle(
-                    platformStyle = PlatformTextStyle(
-                        includeFontPadding = false
+                Text(
+                    text = reviewItem.bookAuthors,
+                    color = Gray50,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = notosanskr,
+                    style = TextStyle(
+                        platformStyle = PlatformTextStyle(
+                            includeFontPadding = false
+                        )
                     )
                 )
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = reviewItem.bookAuthors,
-                color = Gray50,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                fontFamily = notosanskr,
-                style = TextStyle(
-                    platformStyle = PlatformTextStyle(
-                        includeFontPadding = false
-                    )
-                )
-            )
+            }
 
             if (reviewItem.review.isNotBlank()) {
                 Spacer(modifier = Modifier.height(14.dp))

@@ -6,7 +6,9 @@ import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.Period
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME
@@ -39,6 +41,13 @@ object Datetime {
     private const val MINUTES_UNIT_TO_SECONDS = 60
     private const val HOUR_UNIT_TO_SECONDS = MINUTES_UNIT_TO_SECONDS * 60
     private const val DAY_UNIT_TO_SECONDS = HOUR_UNIT_TO_SECONDS * 24
+
+    /** 서버가 보낸 작성 시각을 읽는다. 값이 없거나 형식이 다르면 null이다. */
+    fun parseServerTime(value: String?): ZonedDateTime? = try {
+        value?.let { LocalDateTime.parse(it, serverTimeFormatter).atZone(ZoneId.of("Asia/Seoul")) }
+    } catch (e: DateTimeParseException) {
+        null
+    }
 
     fun getReviewDateTime(context: Context, targetDateTime: ZonedDateTime): String {
         val targetMilliSeconds = targetDateTime.toEpochSecond()

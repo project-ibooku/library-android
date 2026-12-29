@@ -10,8 +10,6 @@ import com.project.ibooku.presentation.common.Datetime
 import com.project.ibooku.presentation.common.toUserError
 import com.project.ibooku.presentation.items.ReviewItem
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.LocalDateTime
-import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,37 +32,9 @@ class BookDetailViewModel @Inject constructor(
 
             is BookDetailEvents.ReviewOrderChanged -> {
                 _state.value = _state.value.copy(
-                    reviewOrder = event.reviewOrder
+                    reviewOrder = event.reviewOrder,
+                    selectedBookReviewList = _state.value.selectedBookReviewList.sortedWith(event.reviewOrder.comparator)
                 )
-                _state.value = when (event.reviewOrder) {
-                    ReviewOrder.RECENT -> {
-                        _state.value.copy(
-                            selectedBookReviewList = _state.value.selectedBookReviewList.sortedByDescending { it.datetime }
-                        )
-                    }
-
-                    ReviewOrder.PAST -> {
-                        _state.value.copy(
-                            selectedBookReviewList = _state.value.selectedBookReviewList.sortedBy { it.datetime }
-                        )
-                    }
-
-                    ReviewOrder.HIGH_RATING -> {
-                        _state.value.copy(
-                            selectedBookReviewList = _state.value.selectedBookReviewList.sortedWith(
-                                compareByDescending<ReviewItem> { it.rating }.thenByDescending { it.datetime }
-                            )
-                        )
-                    }
-
-                    ReviewOrder.LOW_RATING -> {
-                        _state.value.copy(
-                            selectedBookReviewList = _state.value.selectedBookReviewList.sortedWith(
-                                compareBy<ReviewItem> { it.rating }.thenByDescending { it.datetime }
-                            )
-                        )
-                    }
-                }
             }
 
             is BookDetailEvents.OnIsNoContentExcludedChanged -> {
@@ -131,10 +101,7 @@ class BookDetailViewModel @Inject constructor(
                                 ReviewItem(
                                     reviewId = it.id,
                                     nickname = it.nickname,
-                                    datetime = LocalDateTime.parse(
-                                        it.createdAt,
-                                        Datetime.serverTimeFormatter
-                                    ).atZone(ZoneId.of("Asia/Seoul")),
+                                    datetime = Datetime.parseServerTime(it.createdAt),
                                     age = Datetime.calculateAge(UserSetting.birth),
                                     rating = it.point,
                                     bookTitle = it.bookName,
