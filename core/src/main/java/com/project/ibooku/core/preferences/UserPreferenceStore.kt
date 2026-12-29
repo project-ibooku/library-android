@@ -28,11 +28,10 @@ class UserPreferenceStore(
 
     /**
      * 저장된 사용자 정보를 읽는다.
-     * 이전 버전 형식의 값이 있으면 새 형식으로 다시 저장하고,
-     * 복호화할 수 없는 값이면 지운 뒤 빈 정보를 돌려줘 다시 로그인하게 한다.
+     * 이전 버전 형식이거나 복호화할 수 없는 값이면 지운 뒤 빈 정보를 돌려줘 다시 로그인하게 한다.
      */
     fun load(): SavedUser {
-        val user = try {
+        return try {
             SavedUser(
                 email = read(UserPreferenceKeys.EMAIL),
                 password = read(UserPreferenceKeys.PASSWORD),
@@ -43,15 +42,8 @@ class UserPreferenceStore(
             )
         } catch (e: Exception) {
             clear()
-            return SavedUser()
+            SavedUser()
         }
-
-        val storedValues = ENCRYPTED_KEYS.mapNotNull { preferences.getString(it, null) }
-        val hasUnusedPassword = !user.isAutoLogin && user.password.isNotEmpty()
-        if (hasUnusedPassword || storedValues.any(encryption::isLegacy)) {
-            save(user)
-        }
-        return if (user.isAutoLogin) user else user.copy(password = "")
     }
 
     /** 사용자 정보를 저장한다. 비밀번호는 자동 로그인에만 쓰이므로 선택하지 않았으면 저장하지 않는다. */

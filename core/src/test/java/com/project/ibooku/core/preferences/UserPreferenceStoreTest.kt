@@ -7,11 +7,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Base64
-import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
-import javax.crypto.spec.IvParameterSpec
-import javax.crypto.spec.SecretKeySpec
 
 class UserPreferenceStoreTest {
     private val preferences = FakePreferences()
@@ -51,21 +48,23 @@ class UserPreferenceStoreTest {
     }
 
     @Test
-    fun `이전 버전에서 저장한 값을 읽고 새 형식으로 옮긴다`() {
-        putLegacyUser(isAutoLogin = true)
+    fun `이전 버전 형식의 값은 지우고 다시 로그인하게 한다`() {
+        val oldValue = Base64.getEncoder().encodeToString(ByteArray(48) { it.toByte() }) + "\n"
+        listOf(oldValue, "", "not base64").forEach { value ->
+            listOf(true, false).forEach { isAutoLogin ->
+                preferences.values.putAll(
+                    mapOf(
+                        UserPreferenceKeys.EMAIL to value,
+                        UserPreferenceKeys.PASSWORD to value,
+                        UserPreferenceKeys.AUTO_LOGIN to isAutoLogin,
+                        UserPreferenceKeys.SEARCH_KEYWORD_LIST to "[\"검색어\"]",
+                    )
+                )
 
-        assertEquals(user, store.load())
-        assertTrue(preferences.encryptedValues().none(encryption::isLegacy))
-        assertEquals(user, store.load())
-        assertEquals("[\"검색어\"]", preferences.getString(UserPreferenceKeys.SEARCH_KEYWORD_LIST, null))
-    }
-
-    @Test
-    fun `이전 버전이 자동 로그인 없이 저장한 비밀번호는 지운다`() {
-        putLegacyUser(isAutoLogin = false)
-
-        assertEquals(user.copy(password = "", isAutoLogin = false), store.load())
-        assertFalse(preferences.contains(UserPreferenceKeys.PASSWORD))
+                assertEquals(SavedUser(), store.load())
+                assertEquals(setOf(UserPreferenceKeys.SEARCH_KEYWORD_LIST), preferences.values.keys)
+            }
+        }
     }
 
     @Test
@@ -92,38 +91,10 @@ class UserPreferenceStoreTest {
         assertEquals("SavedUser(isAutoLogin=true)", user.toString())
     }
 
-    private fun putLegacyUser(isAutoLogin: Boolean) {
-        preferences.values.putAll(
-            mapOf(
-                UserPreferenceKeys.EMAIL to legacyEncrypt(user.email),
-                UserPreferenceKeys.PASSWORD to legacyEncrypt(user.password),
-                UserPreferenceKeys.NICKNAME to legacyEncrypt(user.nickname),
-                UserPreferenceKeys.BIRTH to legacyEncrypt(user.birth),
-                UserPreferenceKeys.GENDER to legacyEncrypt(user.gender),
-                UserPreferenceKeys.AUTO_LOGIN to isAutoLogin,
-                UserPreferenceKeys.SEARCH_KEYWORD_LIST to "[\"검색어\"]",
-            )
-        )
-    }
-
-    /** 이전 버전의 암호화 방식. android.util.Base64.DEFAULT처럼 76자마다, 그리고 끝에 줄바꿈을 넣는다. */
-    private fun legacyEncrypt(plainText: String): String {
-        val iv = ByteArray(16) { it.toByte() }
-        val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-        val key = SecretKeySpec("REMOVED_FIXED_ENCRYPTION_KEY_32B".toByteArray(), "AES")
-        cipher.init(Cipher.ENCRYPT_MODE, key, IvParameterSpec(iv))
-        val encrypted = iv + cipher.doFinal(plainText.toByteArray())
-        return Base64.getMimeEncoder(76, "\n".toByteArray()).encodeToString(encrypted) + "\n"
-    }
-
     private fun newKey(): SecretKey = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
 
     private class FakePreferences : SharedPreferences, SharedPreferences.Editor {
         val values = mutableMapOf<String, Any?>()
-
-        fun encryptedValues() = values
-            .filterKeys { it != UserPreferenceKeys.SEARCH_KEYWORD_LIST }
-            .values.filterIsInstance<String>()
 
         override fun getAll(): MutableMap<String, *> = values
         override fun getString(key: String, defValue: String?) = values[key] as String? ?: defValue
