@@ -24,6 +24,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
@@ -53,10 +54,14 @@ class BookReviewViewModel @Inject constructor(
         )
     }
 
+    // 늦게 도착한 이전 입력의 응답이 최신 결과를 덮어쓰지 않도록 새로 요청하기 전에 취소한다.
+    private var relatedKeywordJob: Job? = null
+
     // 이벤트 처리를 위한 함수
     fun onEvent(event: BookReviewEvents) {
         when (event) {
             is BookReviewEvents.SearchTextChanged -> {
+                relatedKeywordJob?.cancel()
                 if (event.newText.isEmpty()) {
                     // 입력 키워드가 비어있을땐 검색된 결과 목록을 지우고
                     // 최근 검색어 및 인기 키워드 화면 띄우기 위해 해당 코드 작성
@@ -182,6 +187,7 @@ class BookReviewViewModel @Inject constructor(
      * 검색한 키워드를 기준으로 검색 결과를 가져온다
      */
     private fun getKeywordSearchResult() {
+        relatedKeywordJob?.cancel()
         val keyword = _state.value.searchKeyword
         saveKeywordInPrevKeywordList(keyword)
         viewModelScope.launch {
@@ -228,7 +234,7 @@ class BookReviewViewModel @Inject constructor(
      */
     private fun getRelatedSearchResult() {
         val keyword = _state.value.searchKeyword
-        viewModelScope.launch {
+        relatedKeywordJob = viewModelScope.launch {
             keywordSearchResultUseCase(keyword).collect { result ->
                 when (result) {
                     is Resources.Success -> {
@@ -275,7 +281,10 @@ class BookReviewViewModel @Inject constructor(
                         }
 
                         is Resources.Error -> {
-                            _state.value = _state.value.copy(isLoading = false)
+                            _state.value = _state.value.copy(
+                                isLoading = false,
+                                isReviewUploadSuccess = false
+                            )
                         }
                     }
                 }

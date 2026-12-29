@@ -3,7 +3,7 @@ package com.project.ibooku.data.repository
 import com.project.ibooku.core.util.Resources
 import com.project.ibooku.data.remote.request.user.ReqPedestrianRoute
 import com.project.ibooku.data.remote.response.Geometry
-import com.project.ibooku.data.remote.service.general.TMapService
+import com.project.ibooku.data.remote.service.general.ExternalService
 import com.project.ibooku.domain.model.map.RouteCoordinateModel
 import com.project.ibooku.domain.respository.MapRepository
 import com.skydoves.sandwich.retrofit.errorBody
@@ -18,7 +18,7 @@ import timber.log.Timber
 import javax.inject.Inject
 
 class MapRepositoryImpl @Inject constructor(
-    private val tMapService: TMapService
+    private val externalService: ExternalService
 ) : MapRepository {
     override suspend fun getPedestrianRoute(
         startLat: Double,
@@ -38,7 +38,7 @@ class MapRepositoryImpl @Inject constructor(
                 startName = startName,
                 endName = endName,
             )
-            val response = tMapService.fetchRouteCoordinates(req = req)
+            val response = externalService.fetchPedestrianRoute(req = req)
             response.suspendOnSuccess {
                 if (data == null) {
                     emit(Resources.Loading(false))

@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -330,7 +331,7 @@ private fun NavigationGraph(
         }
         composable(NavItem.BookReviewLocation.route) { backStackEntry ->
             val prevEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(NavItem.BookReviewWrite.route)
+                navController.getReviewEntry()
             }
             BookReviewLocationScreen(
                 navController = navController,
@@ -339,7 +340,7 @@ private fun NavigationGraph(
         }
         composable(NavItem.BookReviewLocationMap.route) { backStackEntry ->
             val prevEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(NavItem.BookReviewWrite.route)
+                navController.getReviewEntry()
             }
             BookReviewLocationMapScreen(
                 navController = navController,
@@ -348,7 +349,7 @@ private fun NavigationGraph(
         }
         composable(NavItem.BookReviewComplete.route) { backStackEntry ->
             val prevEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(NavItem.BookReviewWrite.route)
+                navController.getReviewEntry()
             }
             BookReviewCompleteScreen(
                 navController = navController,
@@ -358,6 +359,19 @@ private fun NavigationGraph(
     }
 }
 
+
+/**
+ * 작성 중인 리뷰를 가진 화면을 찾는다.
+ * 도서 상세에서 들어오면 작성 화면이, 리뷰 온보딩에서 들어오면(isbn 인자 없음) 온보딩 화면이 ViewModel을 가진다.
+ */
+private fun NavHostController.getReviewEntry(): NavBackStackEntry {
+    val writeEntry = getBackStackEntry(NavItem.BookReviewWrite.route)
+    return if (writeEntry.arguments?.getString("isbn") == "{isbn}") {
+        getBackStackEntry(NavItem.BookReviewOnboarding.route)
+    } else {
+        writeEntry
+    }
+}
 
 sealed class NavItem(val route: String) {
     data object Splash : NavItem("splash")

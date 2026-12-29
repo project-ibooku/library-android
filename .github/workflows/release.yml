@@ -35,9 +35,6 @@ jobs:
       RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
       IBOOKU_BASE_URL: ${{ secrets.IBOOKU_BASE_URL }}
       NAVER_CLIENT_API_KEY_ID: ${{ secrets.NAVER_CLIENT_API_KEY_ID }}
-      NARU_API_KEY: ${{ secrets.NARU_API_KEY }}
-      CENTRAL_API_KEY: ${{ secrets.CENTRAL_API_KEY }}
-      TMAP_CLIENT_API_KEY: ${{ secrets.TMAP_CLIENT_API_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
