@@ -80,6 +80,7 @@ import com.project.ibooku.presentation.ui.theme.PlaceHolderColor
 import com.project.ibooku.presentation.ui.theme.SkyBlue10
 import com.project.ibooku.presentation.ui.theme.White
 import com.project.ibooku.presentation.ui.theme.notosanskr
+import com.project.ibooku.presentation.util.Util.openExternal
 
 
 /**
@@ -392,7 +393,7 @@ private fun HomeBody(
 
                     override fun onHomePageClick() {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(CENTRAL_HOMEPAGE_URL))
-                        context.startActivity(intent)
+                        context.openExternal(intent)
                     }
 
                     override fun onCsClick() {
@@ -403,7 +404,7 @@ private fun HomeBody(
                             putExtra(Intent.EXTRA_EMAIL, arrayOf("rigizer@gmail.com"))
 
                         }
-                        context.startActivity(emailIntent)
+                        context.openExternal(emailIntent)
                     }
 
                 }

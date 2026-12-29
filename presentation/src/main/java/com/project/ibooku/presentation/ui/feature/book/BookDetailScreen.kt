@@ -2,6 +2,7 @@ package com.project.ibooku.presentation.ui.feature.book
 
 import android.text.Html
 import android.util.Log
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
@@ -141,9 +142,9 @@ fun BookDetailScreen(
                                         "{isbn}", state.value.selectedBook!!.isbn
                                     )
                                     .replace(
-                                        "{title}", state.value.selectedBook!!.name
+                                        "{title}", toRouteArgument(state.value.selectedBook!!.name)
                                     ).replace(
-                                        "{author}", state.value.selectedBook!!.author
+                                        "{author}", toRouteArgument(state.value.selectedBook!!.author)
                                     )
                                 navController.navigate(route)
                             }
@@ -173,6 +174,9 @@ fun BookDetailScreen(
         }
     }
 }
+
+/** 제목이나 저자에 `/`, `?`, `%`가 있거나 값이 비어 있어도 화면 경로가 깨지지 않게 한다. */
+private fun toRouteArgument(value: String): String = Uri.encode(value.ifEmpty { " " })
 
 @Composable
 @Preview

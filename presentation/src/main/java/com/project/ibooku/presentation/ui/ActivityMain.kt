@@ -18,6 +18,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -261,7 +262,10 @@ private fun NavigationGraph(
             val isbn = backStackEntry.arguments?.getString("isbn") ?: ""
             if (isbn != "{isbn}") {
                 val bookInfoViewModel = hiltViewModel<BookDetailViewModel>()
-                bookInfoViewModel.onEvent(BookDetailEvents.BookSelected(isbn = isbn))
+                // 다시 그려질 때마다 서버에 요청하지 않도록 화면에 들어올 때만 요청한다.
+                LaunchedEffect(isbn) {
+                    bookInfoViewModel.onEvent(BookDetailEvents.BookSelected(isbn = isbn))
+                }
 
                 BookDetailScreen(
                     navController = navController,

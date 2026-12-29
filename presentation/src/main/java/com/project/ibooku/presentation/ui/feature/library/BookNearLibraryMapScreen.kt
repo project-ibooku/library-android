@@ -88,6 +88,8 @@ import com.project.ibooku.presentation.ui.theme.SkyBlue10
 import com.project.ibooku.presentation.ui.theme.SkyBlue20
 import com.project.ibooku.presentation.ui.theme.White
 import com.project.ibooku.presentation.ui.theme.notosanskr
+import com.project.ibooku.presentation.util.Util.openExternal
+import com.project.ibooku.presentation.util.Util.toWebUrl
 import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.atan2
@@ -252,17 +254,19 @@ fun BookNearLibraryMapScreen(
                             onClick = {
                                 isPathActivated = false
                                 viewModel.onEvent(LibraryEvents.RefreshPedestrianRoute)
-                                val cameraPosition = CameraPosition(
-                                    state.value.currLocation!!,
-                                    14.0,
-                                    cameraPositionState.position.tilt,
-                                    0.0
-                                )
-                                cameraPositionState.move(
-                                    CameraUpdate.toCameraPosition(
-                                        cameraPosition
+                                state.value.currLocation?.let { currLocation ->
+                                    val cameraPosition = CameraPosition(
+                                        currLocation,
+                                        14.0,
+                                        cameraPositionState.position.tilt,
+                                        0.0
                                     )
-                                )
+                                    cameraPositionState.move(
+                                        CameraUpdate.toCameraPosition(
+                                            cameraPosition
+                                        )
+                                    )
+                                }
                             }) {
                             Text(
                                 text = stringResource(id = R.string.book_near_library_direction_guide_exit),
@@ -279,10 +283,12 @@ fun BookNearLibraryMapScreen(
 
 
                     val context = LocalContext.current
-                    if (isSheetOpen) {
+                    val selectedLibrary = state.value.selectedLibrary
+                    // 프로세스가 다시 만들어지면 isSheetOpen만 복원되고 선택한 도서관은 사라진다.
+                    if (isSheetOpen && selectedLibrary != null) {
                         LibraryBottomSheet(
                             sheetState = sheetState,
-                            libraryItem = state.value.selectedLibrary!!,
+                            libraryItem = selectedLibrary,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .wrapContentHeight(),
@@ -292,9 +298,9 @@ fun BookNearLibraryMapScreen(
                             },
                             onTelCall = {
                                 val intent = Intent(Intent.ACTION_DIAL).apply {
-                                    data = Uri.parse("tel:${state.value.selectedLibrary!!.tel}")
+                                    data = Uri.fromParts("tel", selectedLibrary.tel, null)
                                 }
-                                context.startActivity(intent)
+                                context.openExternal(intent)
                             },
                             onShare = {
 
@@ -308,9 +314,9 @@ fun BookNearLibraryMapScreen(
                                 val intent =
                                     Intent(
                                         Intent.ACTION_VIEW,
-                                        Uri.parse(state.value.selectedLibrary!!.webSite)
+                                        Uri.parse(toWebUrl(selectedLibrary.webSite))
                                     )
-                                context.startActivity(intent)
+                                context.openExternal(intent)
                             }
                         )
                     }
