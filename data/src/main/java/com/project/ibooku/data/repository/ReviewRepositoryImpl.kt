@@ -5,8 +5,6 @@ import com.project.ibooku.data.remote.request.review.ReqReviewWrite
 import com.project.ibooku.data.remote.service.general.ReviewService
 import com.project.ibooku.domain.model.review.ReviewListModel
 import com.project.ibooku.domain.respository.ReviewRepository
-import com.skydoves.sandwich.retrofit.errorBody
-import com.skydoves.sandwich.retrofit.statusCode
 import com.skydoves.sandwich.suspendOnError
 import com.skydoves.sandwich.suspendOnException
 import com.skydoves.sandwich.suspendOnSuccess
@@ -47,9 +45,7 @@ class ReviewRepositoryImpl @Inject constructor(
                     emit(Resources.Loading(false))
                 }
             }.suspendOnError {
-                Timber.tag("server-response").e("$errorBody")
-                emit(Resources.Error("$errorBody", httpStatus = statusCode.code))
-                emit(Resources.Loading(false))
+                emitApiError(this)
             }.suspendOnException {
                 Timber.tag("server-response").e("$message")
                 emit(Resources.Error("$message"))
@@ -97,9 +93,7 @@ class ReviewRepositoryImpl @Inject constructor(
                     emit(Resources.Loading(false))
                 }
             }.suspendOnError {
-                Timber.tag("server-response").e("$errorBody")
-                emit(Resources.Error("$errorBody"))
-                emit(Resources.Loading(false))
+                emitApiError(this)
             }.suspendOnException {
                 Timber.tag("server-response").e("$message")
                 emit(Resources.Error("$message"))
@@ -145,9 +139,7 @@ class ReviewRepositoryImpl @Inject constructor(
                     emit(Resources.Loading(false))
                 }
             }.suspendOnError {
-                Timber.tag("server-response").e("$errorBody")
-                emit(Resources.Error("$errorBody"))
-                emit(Resources.Loading(false))
+                emitApiError(this)
             }.suspendOnException {
                 Timber.tag("server-response").e("$message")
                 emit(Resources.Error("$message"))

@@ -6,7 +6,6 @@ import com.project.ibooku.domain.model.book.BookInfoModel
 import com.project.ibooku.domain.model.book.BookSearchListModel
 import com.project.ibooku.domain.model.book.LibraryInfoModel
 import com.project.ibooku.domain.respository.BookRepository
-import com.skydoves.sandwich.retrofit.errorBody
 import com.skydoves.sandwich.suspendOnError
 import com.skydoves.sandwich.suspendOnException
 import com.skydoves.sandwich.suspendOnSuccess
@@ -46,9 +45,7 @@ class BookRepositoryImpl @Inject constructor(
                     emit(Resources.Loading(false))
                 }
             }.suspendOnError {
-                Timber.tag("server-response").e("$errorBody")
-                emit(Resources.Error("$errorBody"))
-                emit(Resources.Loading(false))
+                emitApiError(this)
             }.suspendOnException {
                 Timber.tag("server-response").e("$message")
                 emit(Resources.Error("$message"))
@@ -81,9 +78,7 @@ class BookRepositoryImpl @Inject constructor(
                     emit(Resources.Loading(false))
                 }
             }.suspendOnError {
-                Timber.tag("server-response").e("$errorBody")
-                emit(Resources.Error("$errorBody"))
-                emit(Resources.Loading(false))
+                emitApiError(this)
             }.suspendOnException {
                 Timber.tag("server-response").e("$message")
                 emit(Resources.Error("$message"))
@@ -124,9 +119,7 @@ class BookRepositoryImpl @Inject constructor(
                     emit(Resources.Loading(false))
                 }
             }.suspendOnError {
-                Timber.tag("server-response").e("$errorBody")
-                emit(Resources.Error("$errorBody"))
-                emit(Resources.Loading(false))
+                emitApiError(this)
             }.suspendOnException {
                 Timber.tag("server-response").e("$message")
                 emit(Resources.Error("$message"))
