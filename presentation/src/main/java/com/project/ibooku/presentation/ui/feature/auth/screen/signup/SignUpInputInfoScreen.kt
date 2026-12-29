@@ -98,8 +98,9 @@ fun SignUpInputInfoScreen(
                     viewModel.onEvent(AuthEvents.OnNicknameChanged(newNickname = newNickname))
                 },
                 onSignUpSuccess = {
+                    // 로그인 화면만 새로 열고, 그 아래에 작성 중인 리뷰가 있으면 남겨 둔다.
                     navController.navigate(NavItem.InputEmail.route) {
-                        popUpTo(0) { inclusive = true }
+                        popUpTo(NavItem.InputEmail.route) { inclusive = true }
                         launchSingleTop = true
                     }
                 }

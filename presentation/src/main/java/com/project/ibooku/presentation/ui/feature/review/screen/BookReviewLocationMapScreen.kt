@@ -93,6 +93,18 @@ fun BookReviewLocationMapScreen(
 
     IbookuTheme {
         Scaffold { innerPadding ->
+            if (state.value.isLoginRequired) {
+                LoginRequiredPopup(
+                    onPositiveRequest = {
+                        viewModel.onEvent(BookReviewEvents.OnLoginRequiredPopup)
+                        navController.navigate(NavItem.InputEmail.route)
+                    },
+                    onNegativeRequest = {
+                        viewModel.onEvent(BookReviewEvents.OnLoginRequiredPopup)
+                    }
+                )
+            }
+
             if (state.value.isReviewUploadSuccess == false) {
                 BaseDialog(
                     title = stringResource(id = R.string.error_title_1),
