@@ -56,7 +56,7 @@ class UserRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 
     override suspend fun checkEmailExist(email: String): Flow<Resources<Boolean>> {
@@ -79,7 +79,7 @@ class UserRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 
     override suspend fun signUp(
@@ -115,7 +115,7 @@ class UserRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 
     override suspend fun sendEmailAuthCode(email: String): Flow<Resources<Boolean>> {
@@ -139,7 +139,7 @@ class UserRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 
     override suspend fun validateEmailAuthCode(
@@ -166,7 +166,7 @@ class UserRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 
     override suspend fun checkNicknameExist(nickname: String): Flow<Resources<Boolean>> {
@@ -189,6 +189,6 @@ class UserRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 }

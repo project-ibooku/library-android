@@ -25,7 +25,6 @@ android {
         }
 
         buildConfigField("String", "NAVER_CLIENT_API_KEY_ID", buildConfigString(configValue("NAVER_CLIENT_API_KEY_ID")))
-        buildConfigField("String", "NAVER_CLIENT_API_KEY", buildConfigString(configValue("NAVER_CLIENT_API_KEY")))
     }
 
     buildFeatures {

@@ -1,14 +1,12 @@
 package com.project.ibooku.presentation.ui.feature.auth
 
 import android.content.Context
-import android.content.SharedPreferences
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.project.ibooku.core.preferences.PreferenceName
-import com.project.ibooku.core.preferences.UserPreferenceKeys
-import com.project.ibooku.core.util.EncryptionUtil
+import com.project.ibooku.core.preferences.SavedUser
+import com.project.ibooku.core.preferences.UserPreferenceStore
 import com.project.ibooku.core.util.Resources
+import com.project.ibooku.core.util.UserSetting
 import com.project.ibooku.domain.usecase.user.CheckEmailExistUseCase
 import com.project.ibooku.domain.usecase.user.CheckNicknameExistUseCase
 import com.project.ibooku.domain.usecase.user.LoginUseCase
@@ -43,8 +41,7 @@ class AuthViewModel @Inject constructor(
     private val _state = MutableStateFlow(AuthState())
     val state get() = _state.asStateFlow()
 
-    private val userSharedPreferences: SharedPreferences =
-        context.getSharedPreferences(PreferenceName.USER_PREFERENCE, Context.MODE_PRIVATE)
+    private val userPreferenceStore = UserPreferenceStore(context)
 
     private var timerJob: Job? = null
 
@@ -65,7 +62,6 @@ class AuthViewModel @Inject constructor(
     }
 
     fun onEvent(events: AuthEvents) {
-        Log.d("AuthEvents", "onEvent: ${events}")
         when (events) {
             is AuthEvents.OnEmailChanged -> {
                 if (Regex.checkEmailProgressRegex(email = events.newEmail)) {
@@ -84,7 +80,7 @@ class AuthViewModel @Inject constructor(
             }
 
             is AuthEvents.OnAuthCodeChanged -> {
-                if (_state.value.signUpPassword.length <= AUTH_CODE_MAX_LENGTH) {
+                if (events.newAuthCode.length <= AUTH_CODE_MAX_LENGTH) {
                     _state.value = _state.value.copy(
                         authCode = events.newAuthCode
                     )
@@ -92,7 +88,7 @@ class AuthViewModel @Inject constructor(
             }
 
             is AuthEvents.OnSignUpPasswordChanged -> {
-                if (Regex.checkPasswordProgressRegex(password = events.newPassword) && _state.value.signUpPassword.length <= PW_MAX_LENGTH) {
+                if (Regex.checkPasswordProgressRegex(password = events.newPassword) && events.newPassword.length <= PW_MAX_LENGTH) {
                     _state.value = _state.value.copy(
                         signUpPassword = events.newPassword
                     )
@@ -100,7 +96,7 @@ class AuthViewModel @Inject constructor(
             }
 
             is AuthEvents.OnSignUpPasswordCheckChanged -> {
-                if (Regex.checkPasswordProgressRegex(password = events.newPassword) && _state.value.signUpPassword.length <= PW_MAX_LENGTH) {
+                if (Regex.checkPasswordProgressRegex(password = events.newPassword) && events.newPassword.length <= PW_MAX_LENGTH) {
                     _state.value = _state.value.copy(
                         signUpPasswordCheck = events.newPassword
                     )
@@ -108,7 +104,7 @@ class AuthViewModel @Inject constructor(
             }
 
             is AuthEvents.OnNicknameChanged -> {
-                if (Regex.checkNicknameProgressRegex(nickname = events.newNickname) && _state.value.nickname.length <= NICKNAME_MAX_LENGTH) {
+                if (Regex.checkNicknameProgressRegex(nickname = events.newNickname) && events.newNickname.length <= NICKNAME_MAX_LENGTH) {
                     _state.value = _state.value.copy(
                         nickname = events.newNickname,
                         isNicknameExists = null
@@ -275,35 +271,19 @@ class AuthViewModel @Inject constructor(
 
                     is Resources.Success -> {
                         result.data?.let {
-                            _state.value = _state.value.copy(isLoginSuccess = it.isSuccess)
                             if (it.isSuccess) {
-                                userSharedPreferences.edit().apply {
-                                    putString(
-                                        UserPreferenceKeys.EMAIL,
-                                        it.email!!.parseEncryptedStr()
-                                    )
-                                    putString(
-                                        UserPreferenceKeys.PASSWORD,
-                                        _state.value.password.parseEncryptedStr()
-                                    )
-                                    putString(
-                                        UserPreferenceKeys.NICKNAME,
-                                        it.nickname!!.parseEncryptedStr()
-                                    )
-                                    putString(
-                                        UserPreferenceKeys.BIRTH,
-                                        it.birth!!.parseEncryptedStr()
-                                    )
-                                    putString(
-                                        UserPreferenceKeys.GENDER,
-                                        it.gender!!.parseEncryptedStr()
-                                    )
-                                    putBoolean(
-                                        UserPreferenceKeys.AUTO_LOGIN,
-                                        _state.value.isAuthLogin
-                                    )
-                                }.apply()
+                                val user = SavedUser(
+                                    email = it.email.orEmpty(),
+                                    password = _state.value.password,
+                                    nickname = it.nickname.orEmpty(),
+                                    birth = it.birth.orEmpty(),
+                                    gender = it.gender.orEmpty(),
+                                    isAutoLogin = _state.value.isAuthLogin
+                                )
+                                userPreferenceStore.save(user)
+                                UserSetting.update(user)
                             }
+                            _state.value = _state.value.copy(isLoginSuccess = it.isSuccess)
                         }
                     }
 
@@ -433,11 +413,6 @@ class AuthViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-
-    private fun String.parseEncryptedStr(): String {
-        return EncryptionUtil.encrypt(plainText = this)
     }
 }
 

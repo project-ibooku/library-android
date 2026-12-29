@@ -91,7 +91,7 @@ dependencies {
     // retrofit2
     implementation(libs.retrofit2)
     implementation(libs.retrofit2.converter.gson)
-    implementation(libs.okhttp3.logging.interceptor)
+    implementation(libs.okhttp3)
 
     // hilt
     implementation(libs.hilt.android)

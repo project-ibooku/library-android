@@ -79,6 +79,6 @@ class MapRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 }

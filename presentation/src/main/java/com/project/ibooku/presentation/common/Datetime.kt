@@ -4,13 +4,13 @@ import android.content.Context
 import com.project.ibooku.presentation.R
 import java.text.DateFormat
 import java.text.SimpleDateFormat
+import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.Period
-import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME
+import java.time.format.DateTimeParseException
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.time.DurationUnit
@@ -38,11 +38,11 @@ object Datetime {
 
     private const val MINUTES_UNIT_TO_SECONDS = 60
     private const val HOUR_UNIT_TO_SECONDS = MINUTES_UNIT_TO_SECONDS * 60
-    private const val DAY_UNIT_TO_SECONDS = HOUR_UNIT_TO_SECONDS * 12
+    private const val DAY_UNIT_TO_SECONDS = HOUR_UNIT_TO_SECONDS * 24
 
     fun getReviewDateTime(context: Context, targetDateTime: ZonedDateTime): String {
         val targetMilliSeconds = targetDateTime.toEpochSecond()
-        val currMilliSeconds = LocalDateTime.now().atZone(ZoneId.of("Asia/Seoul")).toEpochSecond()
+        val currMilliSeconds = Instant.now().epochSecond
 
         val diffSeconds = currMilliSeconds - targetMilliSeconds
         return when {
@@ -67,8 +67,13 @@ object Datetime {
         return date?.let { resultFormat.format(it) } ?: ""
     }
 
+    /** 생년월일(yyyyMMdd)로 만 나이를 구한다. 값이 없거나 형식이 다르면 0을 돌려준다. */
     fun calculateAge(birth: String): Int {
-        val birthDate = LocalDate.parse(birth, ymdLinkedFormatter)
+        val birthDate = try {
+            LocalDate.parse(birth, ymdLinkedFormatter)
+        } catch (e: DateTimeParseException) {
+            return 0
+        }
         val currentDate = LocalDate.now()
         return Period.between(birthDate, currentDate).years
     }

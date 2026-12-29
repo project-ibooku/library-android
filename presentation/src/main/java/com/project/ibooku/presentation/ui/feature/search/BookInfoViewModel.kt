@@ -172,7 +172,7 @@ class BookInfoViewModel @Inject constructor(
                         add(0, keyword)
                     }
                 } else {
-                    prevList.subList(prevList.size - 9, prevList.size).toMutableList().apply {
+                    prevList.take(9).toMutableList().apply {
                         add(0, keyword)
                     }
                 }

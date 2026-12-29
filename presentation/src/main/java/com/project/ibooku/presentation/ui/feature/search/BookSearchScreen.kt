@@ -102,6 +102,7 @@ import com.project.ibooku.presentation.ui.theme.PlaceHolderColor
 import com.project.ibooku.presentation.ui.theme.SkyBlue10
 import com.project.ibooku.presentation.ui.theme.White
 import com.project.ibooku.presentation.ui.theme.notosanskr
+import com.project.ibooku.presentation.util.Util.openExternal
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -281,7 +282,7 @@ fun BookSearchCommonScreen(
                                     putExtra(Intent.EXTRA_EMAIL, arrayOf("rigizer@gmail.com"))
 
                                 }
-                                context.startActivity(emailIntent)
+                                context.openExternal(emailIntent)
                             }
                         )
                     }

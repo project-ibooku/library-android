@@ -54,7 +54,7 @@ class BookRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 
     override suspend fun getBookInfo(isbn: String): Flow<Resources<BookInfoModel>> {
@@ -89,7 +89,7 @@ class BookRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 
 
@@ -132,6 +132,6 @@ class BookRepositoryImpl @Inject constructor(
                 emit(Resources.Error("$message"))
                 emit(Resources.Loading(false))
             }
-        }.flowOn(Dispatchers.IO)
+        }.emitErrorOnFailure().flowOn(Dispatchers.IO)
     }
 }

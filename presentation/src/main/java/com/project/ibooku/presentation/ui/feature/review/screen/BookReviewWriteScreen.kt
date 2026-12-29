@@ -1,6 +1,5 @@
 package com.project.ibooku.presentation.ui.feature.review.screen
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -135,9 +134,7 @@ fun BookReviewWriteScreenBody(
             painterEmpty = painterResource(id = R.drawable.ic_review_star_empty),
             painterFilled = painterResource(id = R.drawable.ic_review_start_filled),
             onValueChange = onRatingChanged,
-            onRatingChanged = {
-                Log.d("TAG", "onRatingChanged: $it")
-            }
+            onRatingChanged = {}
         )
 
         Spacer(modifier = Modifier.height(26.dp))
