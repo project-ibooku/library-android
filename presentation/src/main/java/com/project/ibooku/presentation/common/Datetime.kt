@@ -13,6 +13,7 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME
 import java.time.format.DateTimeParseException
+import java.time.format.ResolverStyle
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.time.DurationUnit
@@ -25,6 +26,10 @@ object Datetime {
         DateTimeFormatter.ofPattern("yyyy.MM.dd", Locale.KOREAN)
     val ymdLinkedFormatter: DateTimeFormatter =
         DateTimeFormatter.ofPattern("yyyyMMdd", Locale.KOREAN)
+
+    // 2월 30일처럼 없는 날짜를 가까운 날짜로 바꾸지 않고 오류로 처리한다.
+    private val birthFormatter: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("uuuuMMdd", Locale.KOREAN).withResolverStyle(ResolverStyle.STRICT)
 
     val ymdBarFormat = SimpleDateFormat("yyyy-MM-dd", Locale.KOREAN).apply {
         timeZone = TimeZone.getTimeZone("Asia/Seoul")
@@ -75,6 +80,14 @@ object Datetime {
         val date = targetFormat.parse(targetStr)
         return date?.let { resultFormat.format(it) } ?: ""
     }
+
+    /** 실제로 있는 날짜이고 미래가 아닌 생년월일(yyyyMMdd)인지 확인한다. */
+    fun isValidBirth(birth: String, today: LocalDate = LocalDate.now(ZoneId.of("Asia/Seoul"))): Boolean =
+        try {
+            !LocalDate.parse(birth, birthFormatter).isAfter(today)
+        } catch (e: DateTimeParseException) {
+            false
+        }
 
     /** 생년월일(yyyyMMdd)로 만 나이를 구한다. 값이 없거나 형식이 다르면 0을 돌려준다. */
     fun calculateAge(birth: String): Int {

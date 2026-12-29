@@ -50,7 +50,7 @@ class TokenAuthTest {
         assertFalse(JsonParser.parseString(writeRequest.body.readUtf8()).asJsonObject.has("email"))
 
         server.enqueue(MockResponse().setBody("[]"))
-        review.getBookReviewList("1", false, "NEW").toList()
+        review.getBookReviewList("1", false, "new").toList()
         server.enqueue(MockResponse().setBody("[]"))
         review.getNearReviewList(37.5, 127.0).toList()
         repeat(2) {

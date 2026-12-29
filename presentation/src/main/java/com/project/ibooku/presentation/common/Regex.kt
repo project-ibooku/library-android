@@ -7,8 +7,8 @@ object Regex {
     const val AUTH_CODE_MAX_LENGTH = 6
     const val PW_MIN_LENGTH = 8
     const val PW_MAX_LENGTH = 16
-    const val NICKNAME_MIN_LENGTH = 2
-    const val NICKNAME_MAX_LENGTH = 10
+    const val NICKNAME_MIN_LENGTH = 1
+    const val NICKNAME_MAX_LENGTH = 20
 
     private const val EMAIL_PROGRESS_REGEX = "^[a-zA-Z0-9._%+-/=?^{}~!#$&'*|@-]*$"
     private const val PW_PROGRESS_REGEX = """^[0-9a-zA-Z!@#$%^+\-=]*$"""
