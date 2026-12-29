@@ -55,13 +55,16 @@ APK는 `app/build/outputs/apk/debug/app-debug.apk`에 생깁니다. SDK 위치�
 ./gradlew testDebugUnitTest lintDebug
 ```
 
-Docker로 빌드하려면 JDK와 SDK 설치 없이 다음 명령을 실행합니다.
+Docker로 빌드하면 JDK와 SDK를 설치하지 않아도 됩니다. Docker 플러그인(`docker compose`)과 단독 설치(`docker-compose`) 중 설치된 명령을 사용하세요.
 
 ```sh
-docker compose run --rm build
+docker compose run --rm build     # 플러그인
+docker-compose run --rm build     # 단독 설치
 ```
 
-Gradle 힙과 이미지 크기 때문에 Docker에 메모리 4GB 이상을 권장합니다. 호스트의 `local.properties`에 `sdk.dir`이 있어도 컨테이너에서는 유효하지 않으므로, 빌드가 SDK를 찾지 못하면 `sdk.dir` 줄을 지우고 `ANDROID_HOME`을 사용하세요.
+- Docker에 할당한 메모리는 **6GB 이상**을 권장합니다. Gradle 힙만 2GB이고 Kotlin 컴파일러가 따로 메모리를 쓰므로 2GB에서는 빌드를 마칠 수 없습니다.
+- 이미지는 x86_64용입니다. Apple Silicon에서는 에뮬레이션으로 실행되어 많이 느리므로 직접 빌드하는 편이 빠릅니다.
+- 호스트의 `local.properties`에 `sdk.dir`이 있으면 컨테이너가 SDK를 찾지 못할 수 있습니다. 이때는 `sdk.dir` 줄을 지우고 `ANDROID_HOME`을 사용하세요.
 
 ## 설정
 
