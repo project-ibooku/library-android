@@ -74,7 +74,8 @@ class AuthViewModel @Inject constructor(
             }
 
             is AuthEvents.OnPasswordChanged -> {
-                if (Regex.checkPasswordProgressRegex(password = events.newPassword)) {
+                // 가입 규칙이 달라도 이미 쓰고 있는 비밀번호로 로그인할 수 있도록 줄바꿈만 막는다.
+                if (events.newPassword.none { it == '\n' || it == '\r' }) {
                     _state.value = _state.value.copy(
                         password = events.newPassword
                     )

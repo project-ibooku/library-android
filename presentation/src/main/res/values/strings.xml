@@ -27,7 +27,7 @@
     <string name="signup_verify_auth">인증하기</string>
     <string name="signup_password_title">로그인에 사용할\n비밀번호를 입력해주세요.</string>
     <string name="signup_password_placeholder">비밀번호 입력</string>
-    <string name="signup_password_error_msg_1">비밀번호는 영문,숫자,특수문자 모두를 하나 이상 포함한 8~16자 이어야 합니다.</string>
+    <string name="signup_password_error_msg_1">비밀번호는 영문,숫자,특수문자(!@#$%^&amp;*?.+=-) 모두를 하나 이상 포함한 8~16자 이어야 합니다.</string>
     <string name="signup_password_error_msg_2">위에서 입력한 비밀번호와 일치하지 않습니다.</string>
     <string name="signup_password_check_placeholder">비밀번호 입력 확인</string>
 
