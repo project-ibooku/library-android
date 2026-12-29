@@ -31,9 +31,6 @@ android {
         consumerProguardFiles("consumer-rules.pro")
 
         buildConfigField("String", "IBOOKU_BASE_URL", buildConfigString(baseUrl))
-        buildConfigField("String", "NARU_API_KEY", buildConfigString(configValue("NARU_API_KEY")))
-        buildConfigField("String", "CENTRAL_API_KEY", buildConfigString(configValue("CENTRAL_API_KEY")))
-        buildConfigField("String", "TMAP_CLIENT_API_KEY", buildConfigString(configValue("TMAP_CLIENT_API_KEY")))
     }
 
     buildFeatures {
@@ -68,6 +65,11 @@ android {
         jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
+    testOptions {
+        // 단위 테스트에서 android.util.Log 호출을 무시한다.
+        unitTests.isReturnDefaultValues = true
+    }
+
     kapt {
         correctErrorTypes = true
     }
@@ -85,6 +87,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp3.mockwebserver)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 

@@ -1,11 +1,9 @@
 package com.project.ibooku.data.di
 
 import com.project.ibooku.data.repository.LibraryRepositoryImpl
-import com.project.ibooku.data.remote.service.external.CentralService
-import com.project.ibooku.data.remote.service.external.NaruService
 import com.project.ibooku.data.remote.service.general.BookService
 import com.project.ibooku.data.remote.service.general.ReviewService
-import com.project.ibooku.data.remote.service.general.TMapService
+import com.project.ibooku.data.remote.service.general.ExternalService
 import com.project.ibooku.data.remote.service.general.UserService
 import com.project.ibooku.data.repository.BookRepositoryImpl
 import com.project.ibooku.data.repository.MapRepositoryImpl
@@ -29,10 +27,9 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideLibraryRepository(
-        naruService: NaruService,
-        centralService: CentralService
+        externalService: ExternalService
     ): LibraryRepository =
-        LibraryRepositoryImpl(naruService, centralService)
+        LibraryRepositoryImpl(externalService)
 
     @Provides
     @Singleton
@@ -51,6 +48,6 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideMapRepository(tMapService: TMapService): MapRepository =
-        MapRepositoryImpl(tMapService = tMapService)
+    fun provideMapRepository(externalService: ExternalService): MapRepository =
+        MapRepositoryImpl(externalService = externalService)
 }

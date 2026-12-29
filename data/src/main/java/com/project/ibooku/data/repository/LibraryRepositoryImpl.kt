@@ -1,8 +1,7 @@
 package com.project.ibooku.data.repository
 
 import com.project.ibooku.core.util.Resources
-import com.project.ibooku.data.remote.service.external.CentralService
-import com.project.ibooku.data.remote.service.external.NaruService
+import com.project.ibooku.data.remote.service.general.ExternalService
 import com.project.ibooku.domain.model.external.KeywordSearchResultItem
 import com.project.ibooku.domain.model.external.KeywordSearchResultModel
 import com.project.ibooku.domain.model.external.PopularBooksModel
@@ -19,8 +18,7 @@ import timber.log.Timber
 import javax.inject.Inject
 
 class LibraryRepositoryImpl @Inject constructor(
-    private val naruService: NaruService,
-    private val centralService: CentralService
+    private val externalService: ExternalService
 ) : LibraryRepository {
 
     override suspend fun getPopularBooks(
@@ -30,7 +28,7 @@ class LibraryRepositoryImpl @Inject constructor(
 
         return flow<Resources<List<PopularBooksModel>>> {
             emit(Resources.Loading(true))
-            val response = naruService.getPopularKeywords(startDate, endDate)
+            val response = externalService.fetchPopularBooks(startDate, endDate)
             response.suspendOnSuccess {
                 if (data == null) {
                     emit(Resources.Loading(false))
@@ -76,7 +74,7 @@ class LibraryRepositoryImpl @Inject constructor(
     override suspend fun getKeywordSearchResult(keyword: String): Flow<Resources<KeywordSearchResultModel>> {
         return flow<Resources<KeywordSearchResultModel>> {
             emit(Resources.Loading(true))
-            val response = centralService.getKeywordSearchResult(keyword)
+            val response = externalService.fetchKeywords(keyword)
             response.suspendOnSuccess {
                 if (data == null) {
                     val emptyResult = KeywordSearchResultModel(
