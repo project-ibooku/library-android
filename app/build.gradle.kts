@@ -10,7 +10,7 @@ val buildConfigString: (String) -> String by rootProject.extra
 
 android {
     namespace = "com.project.ibu"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.project.ibu"
@@ -65,7 +65,7 @@ android {
     }
 
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.2"
+        kotlinCompilerExtensionVersion = libs.versions.composeCompiler.get()
     }
 
     packaging {
@@ -104,6 +104,7 @@ dependencies {
     kapt(libs.hilt.android.compiler)
 
     // naver map
+    implementation(libs.naver.map.sdk)
     implementation(libs.naver.map.compose)
     implementation(libs.naver.map.location)
 }

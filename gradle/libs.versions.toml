@@ -1,32 +1,30 @@
 [versions]
-agp = "8.5.2"
-kotlin = "1.9.0"
-coreKtx = "1.13.1"
+agp = "8.13.2"
+kotlin = "1.9.25"
+coreKtx = "1.17.0"
 junit = "4.13.2"
-junitVersion = "1.2.1"
-espressoCore = "3.6.1"
-lifecycleRuntime = "2.8.4"
-activityCompose = "1.9.1"
-composeBom = "2024.06.00"
-coil = "2.4.0"
-appcompat = "1.7.0"
-material = "1.12.0"
-navigationCompose = "2.7.7"
-toolbarCompose = "2.3.5"
-flowlayout = "0.27.0"
-kotlinBom = "1.8.22"
-retrofit2 = "2.9.0"
-okhttp3 = "4.9.3"
-hilt = "2.48"
+junitVersion = "1.3.0"
+espressoCore = "3.7.0"
+lifecycleRuntime = "2.10.0"
+activityCompose = "1.12.4"
+composeBom = "2025.12.01"
+coil = "2.7.0"
+appcompat = "1.7.1"
+material = "1.14.0"
+navigationCompose = "2.9.8"
+retrofit2 = "2.11.0"
+okhttp3 = "4.12.1"
+hilt = "2.55"
 timber = "4.7.1"
-sandwich = "2.0.8"
-hiltNavigationCompose = "1.0.0"
-naverMapCompose = "1.7.2"
-naverMapLocation = "21.0.1"
+sandwich = "2.0.10"
+hiltNavigationCompose = "1.3.0"
+naverMapSdk = "3.24.3"
+naverMapCompose = "1.9.0"
+naverMapLocation = "21.0.2"
 ratingBar = "1.3.12"
-workManager = "2.9.1"
-datastore = "1.1.1"
-lottie = "6.5.0"
+lottie = "6.7.1"
+# Kotlin 1.9에 대응하는 Compose 컴파일러의 마지막 버전
+composeCompiler = "1.5.15"
 
 [libraries]
 # default
@@ -38,6 +36,7 @@ androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecyc
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycleRuntime" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
 androidx-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
@@ -55,9 +54,6 @@ androidx-navigation = { group = "androidx.navigation", name = "navigation-compos
 io-coil-kt = { group = "io.coil-kt", name = "coil", version.ref = "coil" }
 io-coil-kt-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 
-toolbar-compose = { group = "me.onebone", name = "toolbar-compose", version.ref = "toolbarCompose" }
-accompanist-flowlayout = { group = "com.google.accompanist", name = "accompanist-flowlayout", version.ref = "flowlayout" }
-kotlin-bom = { group = "org.jetbrains.kotlin", name = "kotlin-bom", version.ref = "kotlinBom" }
 retrofit2 = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit2" }
 retrofit2-converter-gson = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofit2" }
 okhttp3-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp3" }
@@ -68,14 +64,11 @@ timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "tim
 sandwich = { group = "com.github.skydoves", name = "sandwich", version.ref = "sandwich"}
 sandwich-retrofit = { group = "com.github.skydoves", name = "sandwich-retrofit", version.ref = "sandwich"}
 
+naver-map-sdk = { group = "com.naver.maps", name = "map-sdk", version.ref = "naverMapSdk"}
 naver-map-compose = { group = "io.github.fornewid", name = "naver-map-compose", version.ref = "naverMapCompose"}
 naver-map-location = { group = "io.github.fornewid", name = "naver-map-location", version.ref = "naverMapLocation"}
 
 ratingbar = { group = "com.github.a914-gowtham", name = "compose-ratingbar", version.ref = "ratingBar"}
-
-work-manager = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workManager"}
-
-androidx-datastore = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore"}
 
 lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie"}
 
@@ -85,5 +78,3 @@ jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = 
 jetbrains-kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 dagger-hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
-
-

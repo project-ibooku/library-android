@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.project.ibooku.core"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26
