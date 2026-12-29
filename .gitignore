@@ -227,3 +227,8 @@ fabric.properties
 
 # 비밀 값
 .env
+
+# 서명 키와 릴리스 산출물
+*.p12
+*.pfx
+/release-files/
