@@ -4,14 +4,14 @@ import com.project.ibooku.domain.model.external.KeywordSearchResultModel
 
 data class BookInfoState(
     // 검색
-    var searchKeyword: String = "",
-    var recentKeywordList: List<String> = listOf(),
-    var relatedKeywordList: List<String> = listOf(),
-    var searchResult: KeywordSearchResultModel = KeywordSearchResultModel(
+    val searchKeyword: String = "",
+    val recentKeywordList: List<String> = listOf(),
+    val relatedKeywordList: List<String> = listOf(),
+    val searchResult: KeywordSearchResultModel = KeywordSearchResultModel(
         searchedKeyword = "",
         resultList = listOf()
     ),
-    var isSearched: Boolean = false,
+    val isSearched: Boolean = false,
 
     // 로딩
     val isLoading: Boolean = false,
