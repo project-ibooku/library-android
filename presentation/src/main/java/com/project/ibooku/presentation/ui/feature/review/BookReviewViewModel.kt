@@ -281,7 +281,10 @@ class BookReviewViewModel @Inject constructor(
                         }
 
                         is Resources.Error -> {
-                            _state.value = _state.value.copy(isLoading = false)
+                            _state.value = _state.value.copy(
+                                isLoading = false,
+                                isReviewUploadSuccess = false
+                            )
                         }
                     }
                 }
