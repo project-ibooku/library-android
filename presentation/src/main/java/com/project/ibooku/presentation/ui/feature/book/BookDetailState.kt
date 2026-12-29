@@ -7,10 +7,10 @@ import com.project.ibooku.presentation.items.ReviewItem
 data class BookDetailState(
     // 선택된 책
     val selectedBook: BookInfoModel? = null,
-    var selectedBookReviewList: List<ReviewItem> = listOf(),
-    var reviewOrder: ReviewOrder = ReviewOrder.RECENT,
-    var isNoContentExcluded: Boolean = false,
-    var isSpoilerExcluded: Boolean = false,
+    val selectedBookReviewList: List<ReviewItem> = listOf(),
+    val reviewOrder: ReviewOrder = ReviewOrder.RECENT,
+    val isNoContentExcluded: Boolean = false,
+    val isSpoilerExcluded: Boolean = false,
 
     // 로딩
     val isLoading: Boolean = false,

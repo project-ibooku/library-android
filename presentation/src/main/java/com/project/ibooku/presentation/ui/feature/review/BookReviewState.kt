@@ -7,32 +7,32 @@ import com.project.ibooku.presentation.items.ReviewItem
 
 data class BookReviewState(
     // 검색
-    var searchKeyword: String = "",
-    var recentKeywordList: List<String> = listOf(),
-    var relatedKeywordList: List<String> = listOf(),
-    var searchResult: KeywordSearchResultModel = KeywordSearchResultModel(
+    val searchKeyword: String = "",
+    val recentKeywordList: List<String> = listOf(),
+    val relatedKeywordList: List<String> = listOf(),
+    val searchResult: KeywordSearchResultModel = KeywordSearchResultModel(
         searchedKeyword = "",
         resultList = listOf()
     ),
-    var isSearched: Boolean = false,
+    val isSearched: Boolean = false,
 
     // 리뷰 작성
-    var isbn: String? = null,
-    var rating: Double = 5.0,
-    var review: String = "",
-    var isSpoiler: Boolean? = null,
-    var lat: Double? = null,
-    var lng: Double? = null,
+    val isbn: String? = null,
+    val rating: Double = 5.0,
+    val review: String = "",
+    val isSpoiler: Boolean? = null,
+    val lat: Double? = null,
+    val lng: Double? = null,
 
     // 주변 리뷰 보기
-    var nearReviewList: List<ReviewItem> = listOf(),
-    var currLocation: LatLng? = null,
-    var selectedReview: ReviewItem? = null,
+    val nearReviewList: List<ReviewItem> = listOf(),
+    val currLocation: LatLng? = null,
+    val selectedReview: ReviewItem? = null,
 
     // 로딩
     val isLoading: Boolean = false,
     val isSearchLoading: Boolean = false,
 
     // 리뷰 업로드 성공여부
-    var isReviewUploadSuccess: Boolean? = null
+    val isReviewUploadSuccess: Boolean? = null
 )

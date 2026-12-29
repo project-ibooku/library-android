@@ -10,9 +10,9 @@ data class LibraryState(
     val bookAuthor: String = "",
 
     // 주변 도서관
-    var currLocation: LatLng? = null,
-    var nearLibraryList: List<LibraryItem> = listOf(),
-    var selectedLibrary: LibraryItem? = null,
+    val currLocation: LatLng? = null,
+    val nearLibraryList: List<LibraryItem> = listOf(),
+    val selectedLibrary: LibraryItem? = null,
 
     // 경로
     val pedestrianPathList: List<LatLng> = listOf(),

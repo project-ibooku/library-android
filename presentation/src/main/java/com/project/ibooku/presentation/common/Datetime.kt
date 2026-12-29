@@ -24,13 +24,13 @@ object Datetime {
     val ymdLinkedFormatter: DateTimeFormatter =
         DateTimeFormatter.ofPattern("yyyyMMdd", Locale.KOREAN)
 
-    val ymdBarFormat = SimpleDateFormat("yyyy-MM-dd").apply {
+    val ymdBarFormat = SimpleDateFormat("yyyy-MM-dd", Locale.KOREAN).apply {
         timeZone = TimeZone.getTimeZone("Asia/Seoul")
     }
-    val ymdDotFormat = SimpleDateFormat("yyyy.MM.dd").apply {
+    val ymdDotFormat = SimpleDateFormat("yyyy.MM.dd", Locale.KOREAN).apply {
         timeZone = TimeZone.getTimeZone("Asia/Seoul")
     }
-    val ymdLinkedFormat = SimpleDateFormat("yyyyMMdd").apply{
+    val ymdLinkedFormat = SimpleDateFormat("yyyyMMdd", Locale.KOREAN).apply{
         timeZone = TimeZone.getTimeZone("Asia/Seoul")
     }
 
