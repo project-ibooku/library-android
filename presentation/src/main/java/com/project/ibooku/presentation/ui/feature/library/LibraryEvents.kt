@@ -10,4 +10,5 @@ sealed class LibraryEvents {
     data object RefreshPedestrianRoute : LibraryEvents()
     data object FetchNearLibraryList : LibraryEvents()
     data object RefreshNearLibraryList : LibraryEvents()
+    data object RefreshError : LibraryEvents()
 }

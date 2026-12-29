@@ -55,11 +55,12 @@ import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.common.Regex
 import com.project.ibooku.presentation.ui.NavItem
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
-import com.project.ibooku.presentation.ui.returnToReview
 import com.project.ibooku.presentation.ui.base.BaseButton
 import com.project.ibooku.presentation.ui.base.BaseLoadingIndicator
+import com.project.ibooku.presentation.ui.base.ErrorDialog
 import com.project.ibooku.presentation.ui.feature.auth.AuthEvents
 import com.project.ibooku.presentation.ui.feature.auth.AuthViewModel
+import com.project.ibooku.presentation.ui.returnToReview
 import com.project.ibooku.presentation.ui.theme.Gray40
 import com.project.ibooku.presentation.ui.theme.Gray80
 import com.project.ibooku.presentation.ui.theme.IbookuTheme
@@ -253,6 +254,12 @@ fun InputEmailScreenBody(
             modifier = Modifier.fillMaxSize(),
             isLoading = state.value.isLoading
         )
+
+        state.value.error?.let { error ->
+            ErrorDialog(error = error) {
+                viewModel.onEvent(AuthEvents.RefreshError)
+            }
+        }
     }
 }
 

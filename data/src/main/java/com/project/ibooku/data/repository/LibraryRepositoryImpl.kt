@@ -6,7 +6,6 @@ import com.project.ibooku.domain.model.external.KeywordSearchResultItem
 import com.project.ibooku.domain.model.external.KeywordSearchResultModel
 import com.project.ibooku.domain.model.external.PopularBooksModel
 import com.project.ibooku.domain.respository.LibraryRepository
-import com.skydoves.sandwich.retrofit.errorBody
 import com.skydoves.sandwich.suspendOnError
 import com.skydoves.sandwich.suspendOnException
 import com.skydoves.sandwich.suspendOnSuccess
@@ -54,9 +53,7 @@ class LibraryRepositoryImpl @Inject constructor(
                     emit(Resources.Loading(false))
                 }
             }.suspendOnError {
-                Timber.tag("server-response").e("$errorBody")
-                emit(Resources.Error("$errorBody"))
-                emit(Resources.Loading(false))
+                emitApiError(this)
             }.suspendOnException {
                 Timber.tag("server-response").e("$message")
                 emit(Resources.Error("$message"))
@@ -107,9 +104,7 @@ class LibraryRepositoryImpl @Inject constructor(
                     emit(Resources.Loading(false))
                 }
             }.suspendOnError {
-                Timber.tag("server-response").e("$errorBody")
-                emit(Resources.Error("$errorBody"))
-                emit(Resources.Loading(false))
+                emitApiError(this)
             }.suspendOnException {
                 Timber.tag("server-response").e("$message")
                 emit(Resources.Error("$message"))

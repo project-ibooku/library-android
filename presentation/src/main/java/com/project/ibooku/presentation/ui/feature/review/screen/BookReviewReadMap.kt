@@ -67,6 +67,7 @@ import com.project.ibooku.presentation.common.Datetime
 import com.project.ibooku.presentation.items.ReviewItem
 import com.project.ibooku.presentation.ui.NavItem
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
+import com.project.ibooku.presentation.ui.base.ErrorDialog
 import com.project.ibooku.presentation.ui.base.StarRatingBar
 import com.project.ibooku.presentation.ui.feature.review.BookReviewEvents
 import com.project.ibooku.presentation.ui.feature.review.BookReviewViewModel
@@ -115,6 +116,12 @@ fun BookReviewReadMap(
 
             val sheetState =
                 rememberModalBottomSheetState(skipPartiallyExpanded = false)
+
+            state.value.error?.let { error ->
+                ErrorDialog(error = error) {
+                    viewModel.onEvent(BookReviewEvents.RefreshError)
+                }
+            }
 
             Box(
                 modifier = Modifier

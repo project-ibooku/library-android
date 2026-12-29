@@ -1,5 +1,7 @@
 package com.project.ibooku.presentation.ui.feature.auth
 
+import com.project.ibooku.presentation.common.UserError
+
 data class AuthState(
     // 로그인
     val email: String = "",
@@ -22,6 +24,9 @@ data class AuthState(
     val birth: String = "",
     val gender: String = "",
     val isSignUpSuccess: Boolean? = null,
+
+    // 안내할 오류
+    val error: UserError? = null,
 
     // 로딩
     val isLoading: Boolean = false

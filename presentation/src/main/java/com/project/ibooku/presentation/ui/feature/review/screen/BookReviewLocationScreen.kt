@@ -29,10 +29,11 @@ import androidx.navigation.NavHostController
 import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.ui.NavItem
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
-import com.project.ibooku.presentation.ui.base.BaseHeader
 import com.project.ibooku.presentation.ui.base.BaseButton
 import com.project.ibooku.presentation.ui.base.BaseDialog
+import com.project.ibooku.presentation.ui.base.BaseHeader
 import com.project.ibooku.presentation.ui.base.BaseLoadingIndicator
+import com.project.ibooku.presentation.ui.base.ErrorDialog
 import com.project.ibooku.presentation.ui.feature.review.BookReviewEvents
 import com.project.ibooku.presentation.ui.feature.review.BookReviewViewModel
 import com.project.ibooku.presentation.ui.theme.Gray70
@@ -57,6 +58,12 @@ fun BookReviewLocationScreen(
     StatusBarColorsTheme()
     IbookuTheme {
         Scaffold { innerPadding ->
+
+            state.value.error?.let { error ->
+                ErrorDialog(error = error) {
+                    viewModel.onEvent(BookReviewEvents.RefreshError)
+                }
+            }
 
             if (state.value.isLoginRequired) {
                 LoginRequiredPopup(

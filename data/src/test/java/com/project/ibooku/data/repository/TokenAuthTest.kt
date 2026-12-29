@@ -71,7 +71,7 @@ class TokenAuthTest {
 
         val error = write().filterIsInstance<Resources.Error<Boolean>>().single()
 
-        assertEquals(401, error.httpStatus)
+        assertEquals(401, error.apiError?.httpStatus)
         assertNull(AuthSession.accessToken())
     }
 

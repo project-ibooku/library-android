@@ -5,4 +5,5 @@ sealed class BookInfoEvents {
     data object InfoKeyword : BookInfoEvents()
     data class InfoWithSelectionSomething(val keyword: String) : BookInfoEvents()
     data class InfoRecentKeywordRemoved(val keyword: String) : BookInfoEvents()
+    data object RefreshError : BookInfoEvents()
 }

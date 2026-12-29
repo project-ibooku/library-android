@@ -2,6 +2,7 @@ package com.project.ibooku.presentation.ui.feature.book
 
 import com.project.ibooku.domain.model.book.BookInfoModel
 import com.project.ibooku.presentation.R
+import com.project.ibooku.presentation.common.UserError
 import com.project.ibooku.presentation.items.ReviewItem
 
 data class BookDetailState(
@@ -11,6 +12,9 @@ data class BookDetailState(
     val reviewOrder: ReviewOrder = ReviewOrder.RECENT,
     val isNoContentExcluded: Boolean = false,
     val isSpoilerExcluded: Boolean = false,
+
+    // 안내할 오류
+    val error: UserError? = null,
 
     // 로딩
     val isLoading: Boolean = false,

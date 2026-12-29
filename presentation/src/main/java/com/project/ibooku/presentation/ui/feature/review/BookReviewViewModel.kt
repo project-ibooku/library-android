@@ -18,18 +18,19 @@ import com.project.ibooku.domain.usecase.external.KeywordSearchResultUseCase
 import com.project.ibooku.domain.usecase.review.GetNearReviewListUseCase
 import com.project.ibooku.domain.usecase.review.WriteReviewUseCase
 import com.project.ibooku.presentation.common.Datetime
+import com.project.ibooku.presentation.common.toUserError
 import com.project.ibooku.presentation.items.ReviewItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.ZoneId
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class BookReviewViewModel @Inject constructor(
@@ -183,6 +184,10 @@ class BookReviewViewModel @Inject constructor(
                 )
             }
 
+            is BookReviewEvents.RefreshError -> {
+                _state.value = _state.value.copy(error = null)
+            }
+
             is BookReviewEvents.RecentKeywordRemoved -> {
                 removeKeywordInPrevKeywordList(event.keyword)
             }
@@ -227,7 +232,7 @@ class BookReviewViewModel @Inject constructor(
                     }
 
                     is Resources.Error -> {
-                        _state.value = _state.value.copy(isSearchLoading = false)
+                        _state.value = _state.value.copy(isSearchLoading = false, error = result.toUserError())
                     }
                 }
             }
@@ -287,11 +292,11 @@ class BookReviewViewModel @Inject constructor(
 
                         is Resources.Error -> {
                             // 로그인이 만료됐으면 작성 중인 내용을 그대로 두고 다시 로그인하게 한다.
-                            val isLoginRequired = result.httpStatus == 401
+                            val isLoginRequired = result.apiError?.httpStatus == 401
                             _state.value = _state.value.copy(
                                 isLoading = false,
                                 isLoginRequired = isLoginRequired,
-                                isReviewUploadSuccess = if (isLoginRequired) null else false
+                                error = if (isLoginRequired) null else result.toUserError()
                             )
                         }
                     }
@@ -343,7 +348,7 @@ class BookReviewViewModel @Inject constructor(
                         }
 
                         is Resources.Error -> {
-                            _state.value = _state.value.copy(isLoading = false)
+                            _state.value = _state.value.copy(isLoading = false, error = result.toUserError())
                         }
                     }
                 }

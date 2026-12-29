@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.project.ibooku.presentation.R
+import com.project.ibooku.presentation.common.UserError
 import com.project.ibooku.presentation.ui.theme.Black
 import com.project.ibooku.presentation.ui.theme.Gray20
 import com.project.ibooku.presentation.ui.theme.Gray30
@@ -119,6 +120,16 @@ fun BaseLoadingIndicator(
             CircularProgressIndicator(color = color)
         }
     }
+}
+
+/** 서버 오류를 기존 팝업 디자인으로 안내한다. */
+@Composable
+fun ErrorDialog(error: UserError, onConfirm: () -> Unit) {
+    BaseDialog(
+        title = stringResource(id = R.string.error_title_1),
+        msg = stringResource(id = error.messageId),
+        onPositiveRequest = onConfirm
+    )
 }
 
 @Composable

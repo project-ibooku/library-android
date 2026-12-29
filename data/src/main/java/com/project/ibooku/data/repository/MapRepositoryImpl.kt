@@ -6,7 +6,6 @@ import com.project.ibooku.data.remote.response.Geometry
 import com.project.ibooku.data.remote.service.general.ExternalService
 import com.project.ibooku.domain.model.map.RouteCoordinateModel
 import com.project.ibooku.domain.respository.MapRepository
-import com.skydoves.sandwich.retrofit.errorBody
 import com.skydoves.sandwich.suspendOnError
 import com.skydoves.sandwich.suspendOnException
 import com.skydoves.sandwich.suspendOnSuccess
@@ -71,9 +70,7 @@ class MapRepositoryImpl @Inject constructor(
                     emit(Resources.Loading(false))
                 }
             }.suspendOnError {
-                Timber.tag("server-response").e("$errorBody")
-                emit(Resources.Error("$errorBody"))
-                emit(Resources.Loading(false))
+                emitApiError(this)
             }.suspendOnException {
                 Timber.tag("server-response").e("$message")
                 emit(Resources.Error("$message"))
