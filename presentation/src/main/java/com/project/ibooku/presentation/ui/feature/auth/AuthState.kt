@@ -1,5 +1,6 @@
 package com.project.ibooku.presentation.ui.feature.auth
 
+import com.project.ibooku.presentation.common.Datetime
 import com.project.ibooku.presentation.common.UserError
 
 data class AuthState(
@@ -32,5 +33,5 @@ data class AuthState(
     val isLoading: Boolean = false
 ){
     fun isSignUpAvailable() =
-        nickname.isNotEmpty() && isNicknameExists == false && birth.isNotEmpty() && gender.isNotEmpty()
+        nickname.isNotEmpty() && isNicknameExists == false && Datetime.isValidBirth(birth) && gender.isNotEmpty()
 }

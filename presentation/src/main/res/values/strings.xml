@@ -34,7 +34,7 @@
     <string name="signup_info_title">이 곳에서 사용할\n정보를 입력해주세요.</string>
     <string name="signup_nickname">닉네임</string>
     <string name="signup_nickname_placeholder">닉네임 입력</string>
-    <string name="signup_nickname_explanation">한글 1글자 이상 또는 영문 2글자 이상, 숫자 혼용 가능</string>
+    <string name="signup_nickname_explanation">한글 1글자 이상 또는 영문 2글자 이상, 숫자 혼용 가능, 최대 20자</string>
     <string name="signup_nickname_duplication_check">중복 확인</string>
     <string name="signup_nickname_regex_err_title">닉네임 조건과 맞지 않습니다.</string>
     <string name="signup_nickname_duplication_check_done_title">사용 가능한 닉네임입니다.</string>

@@ -18,11 +18,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -72,6 +74,9 @@ import com.project.ibooku.presentation.ui.theme.PlaceHolderColor
 import com.project.ibooku.presentation.ui.theme.SkyBlue10
 import com.project.ibooku.presentation.ui.theme.White
 import com.project.ibooku.presentation.ui.theme.notosanskr
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.Date
 
 @Composable
@@ -460,7 +465,19 @@ fun DatePickerModal(
     onDateSelected: (Long?) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val datePickerState = rememberDatePickerState()
+    // 날짜 선택기는 날짜를 UTC 자정으로 다루므로 오늘 날짜도 UTC 자정으로 바꿔 비교한다.
+    val today = remember { LocalDate.now(ZoneId.of("Asia/Seoul")) }
+    val datePickerState = rememberDatePickerState(
+        yearRange = DatePickerDefaults.YearRange.first..today.year,
+        selectableDates = remember(today) {
+            object : SelectableDates {
+                private val lastDate = today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= lastDate
+                override fun isSelectableYear(year: Int) = year <= today.year
+            }
+        }
+    )
 
     DatePickerDialog(
         onDismissRequest = onDismiss,
