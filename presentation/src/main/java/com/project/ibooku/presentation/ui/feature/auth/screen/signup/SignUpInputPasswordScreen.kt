@@ -48,6 +48,7 @@ import androidx.navigation.NavHostController
 import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.common.Regex
 import com.project.ibooku.presentation.ui.NavItem
+import com.project.ibooku.presentation.ui.navigateBack
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
 import com.project.ibooku.presentation.ui.base.BaseButton
 import com.project.ibooku.presentation.ui.base.BaseHeader
@@ -68,7 +69,7 @@ fun SignUpInputPasswordScreen(
 ) {
     BackHandler {
         viewModel.onEvent(AuthEvents.RefreshSignUpPassword)
-        navController.popBackStack()
+        navController.navigateBack()
     }
 
     StatusBarColorsTheme()
@@ -81,7 +82,7 @@ fun SignUpInputPasswordScreen(
             viewModel = viewModel,
             onBackPressed = {
                 viewModel.onEvent(AuthEvents.RefreshSignUpPassword)
-                navController.popBackStack()
+                navController.navigateBack()
             },
             onNext = {
                 navController.navigate(NavItem.SignUpInputInfo.route)

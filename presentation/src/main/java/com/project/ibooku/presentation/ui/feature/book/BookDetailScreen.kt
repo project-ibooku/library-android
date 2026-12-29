@@ -71,6 +71,7 @@ import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.common.Datetime
 import com.project.ibooku.presentation.items.ReviewItem
 import com.project.ibooku.presentation.ui.NavItem
+import com.project.ibooku.presentation.ui.navigateBack
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
 import com.project.ibooku.presentation.ui.base.BaseButton
 import com.project.ibooku.presentation.ui.base.BaseHeader
@@ -104,7 +105,7 @@ fun BookDetailScreen(
 
     BackHandler {
         viewModel.onEvent(BookDetailEvents.RefreshBookDetail)
-        navController.popBackStack()
+        navController.navigateBack()
     }
 
     StatusBarColorsTheme()
@@ -117,7 +118,7 @@ fun BookDetailScreen(
                     headerTitle = stringResource(id = R.string.book_detail_header_title),
                     onBackPressed = {
                         viewModel.onEvent(BookDetailEvents.RefreshBookDetail)
-                        navController.popBackStack()
+                        navController.navigateBack()
                     }
                 )
             }
@@ -127,7 +128,7 @@ fun BookDetailScreen(
                     viewModel.onEvent(BookDetailEvents.RefreshError)
                     // 도서를 불러오지 못했으면 보여 줄 내용이 없으므로 이전 화면으로 돌아간다.
                     if (state.value.selectedBook == null) {
-                        navController.popBackStack()
+                        navController.navigateBack()
                     }
                 }
             }

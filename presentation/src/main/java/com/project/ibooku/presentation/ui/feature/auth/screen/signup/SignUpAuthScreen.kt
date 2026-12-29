@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.ui.NavItem
+import com.project.ibooku.presentation.ui.navigateBack
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
 import com.project.ibooku.presentation.ui.base.BaseButton
 import com.project.ibooku.presentation.ui.base.BaseDialog
@@ -63,7 +64,7 @@ import com.project.ibooku.presentation.util.Extension.timerFormat
 fun SignUpAuthScreen(navController: NavHostController, viewModel: AuthViewModel = hiltViewModel()) {
     BackHandler {
         viewModel.onEvent(AuthEvents.RefreshAuthCode)
-        navController.popBackStack()
+        navController.navigateBack()
     }
 
     StatusBarColorsTheme()
@@ -77,7 +78,7 @@ fun SignUpAuthScreen(navController: NavHostController, viewModel: AuthViewModel 
                 viewModel = viewModel,
                 onBackPressed = {
                     viewModel.onEvent(AuthEvents.RefreshAuthCode)
-                    navController.popBackStack()
+                    navController.navigateBack()
                 },
                 onAuthenticated = {
                     navController.navigate(NavItem.SignUpInputPassword.route)

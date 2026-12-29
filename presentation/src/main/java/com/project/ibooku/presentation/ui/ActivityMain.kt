@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.navigation.NavController
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -370,6 +372,14 @@ private fun NavHostController.getReviewEntry(): NavBackStackEntry {
         getBackStackEntry(NavItem.BookReviewOnboarding.route)
     } else {
         writeEntry
+    }
+}
+
+/** 뒤로 가기를 빠르게 여러 번 눌러도 한 화면만 닫는다. 화면이 전환되는 중이거나 첫 화면이면 무시한다. */
+internal fun NavController.navigateBack() {
+    val isSettled = currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED
+    if (isSettled && previousBackStackEntry != null) {
+        popBackStack()
     }
 }
 

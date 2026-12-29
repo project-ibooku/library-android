@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.ui.NavItem
+import com.project.ibooku.presentation.ui.navigateBack
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
 import com.project.ibooku.presentation.ui.base.BaseDialog
 import com.project.ibooku.presentation.ui.base.ErrorDialog
@@ -49,7 +50,7 @@ fun BookSearchScreenAtReview(
 
                 BackHandler {
                     if (bookReviewState.value.searchKeyword.isEmpty()) {
-                        navController.popBackStack()
+                        navController.navigateBack()
                     } else {
                         viewModel.onEvent(BookReviewEvents.SearchTextChanged(""))
                     }
@@ -73,7 +74,7 @@ fun BookSearchScreenAtReview(
                     isSearchLoading = bookReviewState.value.isSearchLoading,
                     isSearched = bookReviewState.value.isSearched,
                     onBackPressed = {
-                        navController.popBackStack()
+                        navController.navigateBack()
                     },
                     onSearch = {
                         if (bookReviewState.value.searchKeyword.isNotEmpty()) {

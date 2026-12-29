@@ -56,6 +56,7 @@ import com.project.ibooku.presentation.common.Datetime.ymdBarFormat
 import com.project.ibooku.presentation.common.Datetime.ymdLinkedFormat
 import com.project.ibooku.presentation.common.Regex
 import com.project.ibooku.presentation.ui.NavItem
+import com.project.ibooku.presentation.ui.navigateBack
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
 import com.project.ibooku.presentation.ui.base.BaseButton
 import com.project.ibooku.presentation.ui.base.BaseDialog
@@ -86,7 +87,7 @@ fun SignUpInputInfoScreen(
 ) {
     BackHandler {
         viewModel.onEvent(AuthEvents.RefreshSignUpInfo)
-        navController.popBackStack()
+        navController.navigateBack()
     }
 
     StatusBarColorsTheme()
@@ -99,7 +100,7 @@ fun SignUpInputInfoScreen(
                 viewModel = viewModel,
                 onBackPressed = {
                     viewModel.onEvent(AuthEvents.RefreshSignUpInfo)
-                    navController.popBackStack()
+                    navController.navigateBack()
                 },
                 onNicknameChanged = { newNickname ->
                     viewModel.onEvent(AuthEvents.OnNicknameChanged(newNickname = newNickname))
