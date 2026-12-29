@@ -25,18 +25,18 @@ class RepositoryFailureTest {
         """.trimIndent()
         val type = object : TypeToken<List<ResNearReview?>>() {}.type
         val repository = ReviewRepositoryImpl(object : ReviewService {
-            override suspend fun fetchNearReview(email: String, lat: Double, lng: Double) =
+            override suspend fun fetchNearReview(lat: Double, lng: Double) =
                 ApiResponse.of { gson.fromJson<List<ResNearReview?>>(body, type) }
 
             override suspend fun postWriteReview(req: ReqReviewWrite): ApiResponse<Boolean> =
                 throw NotImplementedError()
 
             override suspend fun fetchReviewList(
-                isbn: String, email: String, isSpoilerNone: Boolean, sortType: String
+                isbn: String, isSpoilerNone: Boolean, sortType: String
             ): ApiResponse<List<ResReviewEntity>> = throw NotImplementedError()
         })
 
-        val results = repository.getNearReviewList("a@example.com", 37.5, 127.0).toList()
+        val results = repository.getNearReviewList(37.5, 127.0).toList()
 
         val reviews = results.filterIsInstance<Resources.Success<*>>().single().data as List<*>
         assertEquals(1, reviews.size)

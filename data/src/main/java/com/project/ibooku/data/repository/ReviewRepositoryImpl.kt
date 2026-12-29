@@ -6,6 +6,7 @@ import com.project.ibooku.data.remote.service.general.ReviewService
 import com.project.ibooku.domain.model.review.ReviewListModel
 import com.project.ibooku.domain.respository.ReviewRepository
 import com.skydoves.sandwich.retrofit.errorBody
+import com.skydoves.sandwich.retrofit.statusCode
 import com.skydoves.sandwich.suspendOnError
 import com.skydoves.sandwich.suspendOnException
 import com.skydoves.sandwich.suspendOnSuccess
@@ -20,7 +21,6 @@ class ReviewRepositoryImpl @Inject constructor(
     private val reviewService: ReviewService
 ) : ReviewRepository {
     override suspend fun writeReview(
-        email: String,
         isbn: String,
         content: String,
         point: Double,
@@ -31,7 +31,6 @@ class ReviewRepositoryImpl @Inject constructor(
         return flow<Resources<Boolean>> {
             emit(Resources.Loading(true))
             val req = ReqReviewWrite(
-                email = email,
                 isbn = isbn,
                 content = content,
                 point = point,
@@ -49,7 +48,7 @@ class ReviewRepositoryImpl @Inject constructor(
                 }
             }.suspendOnError {
                 Timber.tag("server-response").e("$errorBody")
-                emit(Resources.Error("$errorBody"))
+                emit(Resources.Error("$errorBody", httpStatus = statusCode.code))
                 emit(Resources.Loading(false))
             }.suspendOnException {
                 Timber.tag("server-response").e("$message")
@@ -61,7 +60,6 @@ class ReviewRepositoryImpl @Inject constructor(
 
     override suspend fun getBookReviewList(
         isbn: String,
-        email: String,
         isSpoilerNone: Boolean,
         sortType: String
     ): Flow<Resources<List<ReviewListModel>>> {
@@ -69,7 +67,6 @@ class ReviewRepositoryImpl @Inject constructor(
             emit(Resources.Loading(true))
             val response = reviewService.fetchReviewList(
                 isbn = isbn,
-                email = email,
                 isSpoilerNone = isSpoilerNone,
                 sortType = sortType,
             )
@@ -112,14 +109,12 @@ class ReviewRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getNearReviewList(
-        email: String,
         lat: Double,
         lng: Double
     ): Flow<Resources<List<ReviewListModel>>> {
         return flow<Resources<List<ReviewListModel>>> {
             emit(Resources.Loading(true))
             val response = reviewService.fetchNearReview(
-                email = email,
                 lat = lat,
                 lng = lng
             )

@@ -8,12 +8,10 @@ class GetBookReviewListUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(
         isbn: String,
-        email: String,
         isSpoilerNone: Boolean,
         sortType: String
     ) = reviewRepository.getBookReviewList(
         isbn = isbn,
-        email = email,
         isSpoilerNone = isSpoilerNone,
         sortType = sortType,
     )

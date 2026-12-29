@@ -49,6 +49,7 @@ import androidx.navigation.NavHostController
 import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.ui.NavItem
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
+import com.project.ibooku.presentation.ui.returnToReview
 import com.project.ibooku.presentation.ui.base.BaseButton
 import com.project.ibooku.presentation.ui.base.BaseDialog
 import com.project.ibooku.presentation.ui.base.BaseHeader
@@ -95,9 +96,11 @@ fun InputPasswordScreen(
                     viewModel.onEvent(AuthEvents.RequestLogin)
                 },
                 onLoginSuccess = {
-                    navController.navigate(NavItem.Home.route) {
-                        popUpTo(0) { inclusive = true }
-                        launchSingleTop = true
+                    if (!navController.returnToReview()) {
+                        navController.navigate(NavItem.Home.route) {
+                            popUpTo(0) { inclusive = true }
+                            launchSingleTop = true
+                        }
                     }
                 },
             )

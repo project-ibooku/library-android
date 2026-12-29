@@ -17,14 +17,12 @@ interface ReviewService {
     @GET("/review/list")
     suspend fun fetchReviewList(
         @Query("isbn") isbn: String,
-        @Query("email") email: String,
         @Query("isSpoilerNone") isSpoilerNone: Boolean,
         @Query("sortType") sortType: String
     ): ApiResponse<List<ResReviewEntity>>
 
     @GET("/review/place")
     suspend fun fetchNearReview(
-        @Query("email") email: String,
         @Query("lat") lat: Double,
         @Query("lon") lng: Double
     ): ApiResponse<List<ResNearReview?>> // 책 정보를 찾지 못한 리뷰는 null로 온다.

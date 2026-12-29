@@ -373,6 +373,13 @@ private fun NavHostController.getReviewEntry(): NavBackStackEntry {
     }
 }
 
+private fun NavHostController.isReviewInProgress(): Boolean =
+    runCatching { getBackStackEntry(NavItem.BookReviewWrite.route) }.isSuccess
+
+/** 리뷰를 쓰다가 다시 로그인하러 온 경우 작성 중이던 화면으로 돌아간다. 그런 경우가 아니면 false다. */
+internal fun NavHostController.returnToReview(): Boolean =
+    isReviewInProgress() && popBackStack(NavItem.InputEmail.route, inclusive = true)
+
 sealed class NavItem(val route: String) {
     data object Splash : NavItem("splash")
     data object InputEmail : NavItem("input_email")

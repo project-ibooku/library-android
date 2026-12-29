@@ -58,6 +58,18 @@ fun BookReviewLocationScreen(
     IbookuTheme {
         Scaffold { innerPadding ->
 
+            if (state.value.isLoginRequired) {
+                LoginRequiredPopup(
+                    onPositiveRequest = {
+                        viewModel.onEvent(BookReviewEvents.OnLoginRequiredPopup)
+                        navController.navigate(NavItem.InputEmail.route)
+                    },
+                    onNegativeRequest = {
+                        viewModel.onEvent(BookReviewEvents.OnLoginRequiredPopup)
+                    }
+                )
+            }
+
             if (state.value.isReviewUploadSuccess == false) {
                 ErrorPopup(
                     onPositiveRequest = {
@@ -156,6 +168,17 @@ fun BookReviewLocationScreenBtnLayer(
             onClick = onSkip
         )
     }
+}
+
+/** 로그인이 만료된 상태로 리뷰를 올리려 할 때 표시한다. */
+@Composable
+fun LoginRequiredPopup(onPositiveRequest: () -> Unit, onNegativeRequest: () -> Unit) {
+    BaseDialog(
+        title = stringResource(id = R.string.error_login_required_title),
+        msg = stringResource(id = R.string.error_login_required_msg),
+        onPositiveRequest = onPositiveRequest,
+        onNegativeRequest = onNegativeRequest
+    )
 }
 
 @Composable

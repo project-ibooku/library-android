@@ -2,6 +2,7 @@ package com.project.ibooku.data.di
 
 import android.util.Log
 import com.google.gson.GsonBuilder
+import com.project.ibooku.core.util.AuthSession
 import com.project.ibooku.data.BuildConfig
 import com.project.ibooku.data.remote.Domain
 import com.project.ibooku.data.remote.response.Geometry
@@ -35,6 +36,21 @@ object ServiceModule {
         response
     }
 
+    /** 로그인한 사용자를 구분하는 백엔드 요청에만 토큰을 붙인다. */
+    private val authInterceptor = Interceptor { chain ->
+        val token = AuthSession.accessToken()
+        val request = if (token == null) {
+            chain.request()
+        } else {
+            chain.request().newBuilder().header("Authorization", "Bearer $token").build()
+        }
+        val response = chain.proceed(request)
+        if (response.code == 401) {
+            AuthSession.clear()
+        }
+        response
+    }
+
     private fun getHttpClient(): OkHttpClient =
         OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor)
@@ -51,9 +67,11 @@ object ServiceModule {
 
     @Provides
     @Singleton
-    fun provideUserService(): UserService {
+    fun provideUserService(): UserService = createUserService(Domain.GENERAL)
+
+    internal fun createUserService(baseUrl: String): UserService {
         val generalRetrofit = Retrofit.Builder()
-            .baseUrl(Domain.GENERAL)
+            .baseUrl(baseUrl)
             .client(getHttpClient())
             .addCallAdapterFactory(ApiResponseCallAdapterFactory.create())
             .addConverterFactory(GsonConverterFactory.create())
@@ -63,10 +81,12 @@ object ServiceModule {
 
     @Provides
     @Singleton
-    fun provideReviewService(): ReviewService {
+    fun provideReviewService(): ReviewService = createReviewService(Domain.GENERAL)
+
+    internal fun createReviewService(baseUrl: String): ReviewService {
         val generalRetrofit = Retrofit.Builder()
-            .baseUrl(Domain.GENERAL)
-            .client(getHttpClient())
+            .baseUrl(baseUrl)
+            .client(getHttpClient().newBuilder().addInterceptor(authInterceptor).build())
             .addCallAdapterFactory(ApiResponseCallAdapterFactory.create())
             .addConverterFactory(GsonConverterFactory.create())
             .build()

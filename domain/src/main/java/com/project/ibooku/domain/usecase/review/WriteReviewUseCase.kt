@@ -7,7 +7,6 @@ class WriteReviewUseCase @Inject constructor(
     private val reviewRepository: ReviewRepository
 ) {
     suspend operator fun invoke(
-        email: String,
         isbn: String,
         content: String,
         point: Double,
@@ -15,7 +14,6 @@ class WriteReviewUseCase @Inject constructor(
         lon: Double?,
         spoiler: Boolean,
     ) = reviewRepository.writeReview(
-        email = email,
         isbn = isbn,
         content = content,
         point = point,

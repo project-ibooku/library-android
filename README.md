@@ -79,13 +79,16 @@ debug 빌드는 에뮬레이터에서 로컬 서버에 연결할 수 있도록 `
 
 ### 백엔드 요구 사항
 
-다음 API를 제공하는 백엔드가 **먼저 배포되어 있어야** 합니다. 이전 버전의 백엔드에 연결하면 연관 검색어, 인기 대출 도서, 도보 경로가 표시되지 않습니다.
+다음 API를 제공하는 백엔드가 **먼저 배포되어 있어야** 합니다. 이전 버전의 백엔드에 연결하면 연관 검색어, 인기 대출 도서, 도보 경로가 표시되지 않고 후기를 등록할 수 없습니다.
 
 | API | 기능 |
 | --- | --- |
 | `GET /external/keywords` | 연관 검색어 |
 | `GET /external/popular-books` | 인기 대출 도서 |
 | `POST /external/pedestrian-route` | 도보 경로 |
+| `POST /user/login`의 `accessToken`, `expiresIn` | 로그인한 사용자로 후기 등록 |
+
+로그인 토큰은 기기에 저장하지 않고 앱이 실행되는 동안만 보관하며, `/review/*` 요청에만 `Authorization: Bearer`로 보냅니다. 토큰이 만료되면 작성 중인 후기를 유지한 채 다시 로그인하도록 안내합니다.
 
 정보나루, 국립중앙도서관, TMAP 키는 백엔드에 설정합니다. 이전에 `local.properties`에 적은 `NARU_API_KEY`, `CENTRAL_API_KEY`, `TMAP_CLIENT_API_KEY`는 더 이상 읽지 않으므로 지워도 됩니다.
 

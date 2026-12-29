@@ -55,6 +55,7 @@ import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.common.Regex
 import com.project.ibooku.presentation.ui.NavItem
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
+import com.project.ibooku.presentation.ui.returnToReview
 import com.project.ibooku.presentation.ui.base.BaseButton
 import com.project.ibooku.presentation.ui.base.BaseLoadingIndicator
 import com.project.ibooku.presentation.ui.feature.auth.AuthEvents
@@ -74,6 +75,8 @@ fun InputEmailScreen(navController: NavHostController, viewModel: AuthViewModel 
     val backPressStr = stringResource(id = R.string.back_press_toast_msg)
 
     BackHandler {
+        if (navController.returnToReview()) return@BackHandler
+
         val currentTime = SystemClock.elapsedRealtime()
         if (currentTime - backPressedTime < 2000) {
             // 2초 이내에 두 번 뒤로 가기 누름 -> 앱 종료
