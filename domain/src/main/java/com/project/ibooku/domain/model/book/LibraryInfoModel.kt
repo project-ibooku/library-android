@@ -11,5 +11,5 @@ data class LibraryInfoModel(
     val lat: Double,
     val lng: Double,
     val distance: Double,
-    val bookExist: Boolean,
+    val loanStatus: LoanStatus,
 )

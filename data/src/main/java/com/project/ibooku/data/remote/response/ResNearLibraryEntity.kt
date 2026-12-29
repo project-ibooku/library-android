@@ -14,4 +14,5 @@ data class ResNearLibraryEntity(
     @SerializedName("lon") val lon: Double,
     @SerializedName("distance") val distance: Double,
     @SerializedName("bookExist") val bookExist: Boolean,
+    @SerializedName("loanStatus") val loanStatus: String?,
 )

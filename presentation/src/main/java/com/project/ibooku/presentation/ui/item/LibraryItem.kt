@@ -1,5 +1,7 @@
 package com.project.ibooku.presentation.ui.item
 
+import com.project.ibooku.domain.model.book.LoanStatus
+
 data class LibraryItem(
     val id: Int,
     val name: String,
@@ -12,7 +14,7 @@ data class LibraryItem(
     val webSite: String,
     val lat: Double,
     val lng: Double,
-    val isBookExist: Boolean,
+    val loanStatus: LoanStatus,
 )
 
 
