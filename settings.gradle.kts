@@ -16,9 +16,15 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven ("https://www.jitpack.io")
-        maven("https://oss.sonatype.org/content/repositories/snapshots")
-        maven("https://repository.map.naver.com/archive/maven")
+        // 저장소마다 가져올 그룹을 제한해 빌드 결과가 저장소 상태에 따라 달라지지 않게 한다.
+        exclusiveContent {
+            forRepository { maven("https://www.jitpack.io") }
+            filter { includeGroup("com.github.a914-gowtham") }
+        }
+        exclusiveContent {
+            forRepository { maven("https://repository.map.naver.com/archive/maven") }
+            filter { includeGroup("com.naver.maps") }
+        }
     }
 }
 
