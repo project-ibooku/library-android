@@ -6,4 +6,5 @@ sealed class BookDetailEvents {
     data object OnIsNoContentExcludedChanged : BookDetailEvents()
     data object OnIsSpoilerExcluded : BookDetailEvents()
     data object RefreshBookDetail : BookDetailEvents()
+    data object RefreshError : BookDetailEvents()
 }

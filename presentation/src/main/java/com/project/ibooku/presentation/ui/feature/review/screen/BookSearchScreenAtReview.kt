@@ -22,6 +22,7 @@ import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.ui.NavItem
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
 import com.project.ibooku.presentation.ui.base.BaseDialog
+import com.project.ibooku.presentation.ui.base.ErrorDialog
 import com.project.ibooku.presentation.ui.feature.review.BookReviewEvents
 import com.project.ibooku.presentation.ui.feature.review.BookReviewViewModel
 import com.project.ibooku.presentation.ui.feature.search.BookInfoEvents
@@ -51,6 +52,12 @@ fun BookSearchScreenAtReview(
                         navController.popBackStack()
                     } else {
                         viewModel.onEvent(BookReviewEvents.SearchTextChanged(""))
+                    }
+                }
+
+                bookReviewState.value.error?.let { error ->
+                    ErrorDialog(error = error) {
+                        viewModel.onEvent(BookReviewEvents.RefreshError)
                     }
                 }
 

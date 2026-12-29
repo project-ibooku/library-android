@@ -3,6 +3,7 @@ package com.project.ibooku.presentation.ui.feature.review
 import com.naver.maps.geometry.LatLng
 import com.project.ibooku.domain.model.external.KeywordSearchResultItem
 import com.project.ibooku.domain.model.external.KeywordSearchResultModel
+import com.project.ibooku.presentation.common.UserError
 import com.project.ibooku.presentation.items.ReviewItem
 
 data class BookReviewState(
@@ -28,6 +29,9 @@ data class BookReviewState(
     val nearReviewList: List<ReviewItem> = listOf(),
     val currLocation: LatLng? = null,
     val selectedReview: ReviewItem? = null,
+
+    // 안내할 오류
+    val error: UserError? = null,
 
     // 로딩
     val isLoading: Boolean = false,

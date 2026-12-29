@@ -76,6 +76,7 @@ import com.naver.maps.map.compose.rememberFusedLocationSource
 import com.naver.maps.map.overlay.OverlayImage
 import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
+import com.project.ibooku.presentation.ui.base.ErrorDialog
 import com.project.ibooku.presentation.ui.item.LibraryItem
 import com.project.ibooku.presentation.ui.theme.Gray20
 import com.project.ibooku.presentation.ui.theme.Gray30
@@ -159,6 +160,12 @@ fun BookNearLibraryMapScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
+
+                state.value.error?.let { error ->
+                    ErrorDialog(error = error) {
+                        viewModel.onEvent(LibraryEvents.RefreshError)
+                    }
+                }
 
                 Box(modifier = Modifier.fillMaxSize()) {
 

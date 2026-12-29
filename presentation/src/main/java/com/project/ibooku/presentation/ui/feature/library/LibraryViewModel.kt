@@ -6,12 +6,13 @@ import com.naver.maps.geometry.LatLng
 import com.project.ibooku.core.util.Resources
 import com.project.ibooku.domain.usecase.book.GetNearLibraryListUseCase
 import com.project.ibooku.domain.usecase.map.GetPedestrianRouteUseCase
+import com.project.ibooku.presentation.common.toUserError
 import com.project.ibooku.presentation.ui.item.LibraryItem
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class LibraryViewModel @Inject constructor(
@@ -36,6 +37,10 @@ class LibraryViewModel @Inject constructor(
                 _state.value = _state.value.copy(
                     currLocation = LatLng(event.lat, event.lng)
                 )
+            }
+
+            is LibraryEvents.RefreshError -> {
+                _state.value = _state.value.copy(error = null)
             }
 
             is LibraryEvents.FetchNearLibraryList -> {
@@ -107,7 +112,7 @@ class LibraryViewModel @Inject constructor(
                         }
 
                         is Resources.Error -> {
-                            _state.value = _state.value.copy(isLoading = false)
+                            _state.value = _state.value.copy(isLoading = false, error = result.toUserError())
                         }
                     }
                 }
@@ -146,7 +151,7 @@ class LibraryViewModel @Inject constructor(
                         }
 
                         is Resources.Error -> {
-                            _state.value = _state.value.copy(isLoading = false)
+                            _state.value = _state.value.copy(isLoading = false, error = result.toUserError())
                         }
                     }
                 }

@@ -25,4 +25,5 @@ sealed class AuthEvents {
     data object RefreshSignUpInfo : AuthEvents()
     data object RequestSignUp : AuthEvents()
     data object RefreshSignUpTotalInfo : AuthEvents()
+    data object RefreshError : AuthEvents()
 }

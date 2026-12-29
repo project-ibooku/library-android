@@ -1,8 +1,8 @@
 package com.project.ibooku.presentation.ui.feature.book
 
+import android.net.Uri
 import android.text.Html
 import android.util.Log
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
@@ -74,6 +74,7 @@ import com.project.ibooku.presentation.ui.NavItem
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
 import com.project.ibooku.presentation.ui.base.BaseButton
 import com.project.ibooku.presentation.ui.base.BaseHeader
+import com.project.ibooku.presentation.ui.base.ErrorDialog
 import com.project.ibooku.presentation.ui.base.StarRatingBar
 import com.project.ibooku.presentation.ui.theme.Black
 import com.project.ibooku.presentation.ui.theme.DefaultStyle
@@ -121,6 +122,16 @@ fun BookDetailScreen(
                 )
             }
         ) { innerPadding ->
+            state.value.error?.let { error ->
+                ErrorDialog(error = error) {
+                    viewModel.onEvent(BookDetailEvents.RefreshError)
+                    // 도서를 불러오지 못했으면 보여 줄 내용이 없으므로 이전 화면으로 돌아간다.
+                    if (state.value.selectedBook == null) {
+                        navController.popBackStack()
+                    }
+                }
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()

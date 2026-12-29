@@ -49,13 +49,14 @@ import androidx.navigation.NavHostController
 import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.ui.NavItem
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
-import com.project.ibooku.presentation.ui.returnToReview
 import com.project.ibooku.presentation.ui.base.BaseButton
 import com.project.ibooku.presentation.ui.base.BaseDialog
 import com.project.ibooku.presentation.ui.base.BaseHeader
 import com.project.ibooku.presentation.ui.base.BaseLoadingIndicator
+import com.project.ibooku.presentation.ui.base.ErrorDialog
 import com.project.ibooku.presentation.ui.feature.auth.AuthEvents
 import com.project.ibooku.presentation.ui.feature.auth.AuthViewModel
+import com.project.ibooku.presentation.ui.returnToReview
 import com.project.ibooku.presentation.ui.theme.DefaultStyle
 import com.project.ibooku.presentation.ui.theme.Gray20
 import com.project.ibooku.presentation.ui.theme.Gray30
@@ -348,6 +349,12 @@ fun InputPasswordScreenBody(
             modifier = Modifier.fillMaxSize(),
             isLoading = state.value.isLoading
         )
+
+        state.value.error?.let { error ->
+            ErrorDialog(error = error) {
+                viewModel.onEvent(AuthEvents.RefreshError)
+            }
+        }
 
         if (state.value.isLoginSuccess == false) {
             BaseDialog(

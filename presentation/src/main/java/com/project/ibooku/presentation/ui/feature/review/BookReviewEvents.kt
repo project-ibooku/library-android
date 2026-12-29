@@ -21,4 +21,5 @@ sealed class BookReviewEvents {
     data object RequestNearReviewList: BookReviewEvents()
     data class OnReviewSelected(val reviewItem: ReviewItem): BookReviewEvents()
     data object RefreshSelectedReview : BookReviewEvents()
+    data object RefreshError : BookReviewEvents()
 }

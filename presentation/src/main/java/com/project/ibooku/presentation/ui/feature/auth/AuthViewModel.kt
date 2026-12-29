@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.project.ibooku.core.preferences.SavedUser
 import com.project.ibooku.core.preferences.UserPreferenceStore
+import com.project.ibooku.core.util.ApiError
 import com.project.ibooku.core.util.Resources
 import com.project.ibooku.core.util.UserSetting
 import com.project.ibooku.domain.usecase.user.CheckEmailExistUseCase
@@ -17,14 +18,15 @@ import com.project.ibooku.presentation.common.Regex
 import com.project.ibooku.presentation.common.Regex.AUTH_CODE_MAX_LENGTH
 import com.project.ibooku.presentation.common.Regex.NICKNAME_MAX_LENGTH
 import com.project.ibooku.presentation.common.Regex.PW_MAX_LENGTH
+import com.project.ibooku.presentation.common.toUserError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
@@ -122,6 +124,10 @@ class AuthViewModel @Inject constructor(
                 _state.value = _state.value.copy(
                     gender = events.newGender
                 )
+            }
+
+            is AuthEvents.RefreshError -> {
+                _state.value = _state.value.copy(error = null)
             }
 
             is AuthEvents.CheckEmailExists -> {
@@ -245,7 +251,7 @@ class AuthViewModel @Inject constructor(
                     }
 
                     is Resources.Error -> {
-                        _state.value = _state.value.copy(isLoading = false)
+                        _state.value = _state.value.copy(isLoading = false, error = result.toUserError())
                     }
 
                 }
@@ -288,7 +294,11 @@ class AuthViewModel @Inject constructor(
                     }
 
                     is Resources.Error -> {
-                        _state.value = _state.value.copy(isLoading = false)
+                        _state.value = if (result.apiError?.code == ApiError.INVALID_CREDENTIALS) {
+                            _state.value.copy(isLoading = false, isLoginSuccess = false)
+                        } else {
+                            _state.value.copy(isLoading = false, error = result.toUserError())
+                        }
                     }
                 }
             }
@@ -317,7 +327,7 @@ class AuthViewModel @Inject constructor(
                     }
 
                     is Resources.Error -> {
-                        _state.value = _state.value.copy(isLoading = false)
+                        _state.value = _state.value.copy(isLoading = false, error = result.toUserError())
                     }
                 }
             }
@@ -347,7 +357,7 @@ class AuthViewModel @Inject constructor(
                     }
 
                     is Resources.Error -> {
-                        _state.value = _state.value.copy(isLoading = false)
+                        _state.value = _state.value.copy(isLoading = false, error = result.toUserError())
                     }
                 }
             }
@@ -375,7 +385,7 @@ class AuthViewModel @Inject constructor(
                     }
 
                     is Resources.Error -> {
-                        _state.value = _state.value.copy(isLoading = false)
+                        _state.value = _state.value.copy(isLoading = false, error = result.toUserError())
                     }
                 }
             }
@@ -408,7 +418,12 @@ class AuthViewModel @Inject constructor(
                     }
 
                     is Resources.Error -> {
-                        _state.value = _state.value.copy(isLoading = false)
+                        _state.value = if (result.apiError?.code == ApiError.NICKNAME_EXISTS) {
+                            // 중복 확인 뒤에 다른 사용자가 먼저 가입한 경우. 다시 중복 확인을 하게 한다.
+                            _state.value.copy(isLoading = false, isNicknameExists = true)
+                        } else {
+                            _state.value.copy(isLoading = false, error = result.toUserError())
+                        }
                     }
                 }
             }

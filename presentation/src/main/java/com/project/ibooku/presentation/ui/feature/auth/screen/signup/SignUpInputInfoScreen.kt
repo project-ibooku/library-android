@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.project.ibooku.core.util.ApiError
 import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.common.Datetime
 import com.project.ibooku.presentation.common.Datetime.ymdBarFormat
@@ -58,6 +59,7 @@ import com.project.ibooku.presentation.ui.base.BaseButton
 import com.project.ibooku.presentation.ui.base.BaseDialog
 import com.project.ibooku.presentation.ui.base.BaseHeader
 import com.project.ibooku.presentation.ui.base.BaseLoadingIndicator
+import com.project.ibooku.presentation.ui.base.ErrorDialog
 import com.project.ibooku.presentation.ui.feature.auth.AuthEvents
 import com.project.ibooku.presentation.ui.feature.auth.AuthViewModel
 import com.project.ibooku.presentation.ui.theme.DefaultStyle
@@ -103,6 +105,9 @@ fun SignUpInputInfoScreen(
                         popUpTo(NavItem.InputEmail.route) { inclusive = true }
                         launchSingleTop = true
                     }
+                },
+                onVerifyEmail = {
+                    navController.popBackStack(NavItem.SignUpAuth.route, inclusive = false)
                 }
             )
         }
@@ -115,7 +120,8 @@ fun SignUpInputInfoScreenBody(
     viewModel: AuthViewModel = hiltViewModel(),
     onBackPressed: () -> Unit,
     onNicknameChanged: (String) -> Unit,
-    onSignUpSuccess: () -> Unit
+    onSignUpSuccess: () -> Unit,
+    onVerifyEmail: () -> Unit = {}
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle()
 
@@ -428,6 +434,23 @@ fun SignUpInputInfoScreenBody(
         }
 
         BaseLoadingIndicator(isLoading = state.value.isLoading, modifier = Modifier.fillMaxSize())
+
+        state.value.error?.let { error ->
+            ErrorDialog(error = error) {
+                viewModel.onEvent(AuthEvents.RefreshError)
+                when (error.code) {
+                    ApiError.EMAIL_EXISTS -> {
+                        viewModel.onEvent(AuthEvents.RefreshSignUpTotalInfo)
+                        onSignUpSuccess()
+                    }
+
+                    ApiError.EMAIL_NOT_VERIFIED -> {
+                        viewModel.onEvent(AuthEvents.RefreshAuthCode)
+                        onVerifyEmail()
+                    }
+                }
+            }
+        }
     }
 }
 

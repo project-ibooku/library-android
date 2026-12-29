@@ -2,6 +2,7 @@ package com.project.ibooku.presentation.ui.feature.library
 
 import com.naver.maps.geometry.LatLng
 import com.project.ibooku.domain.model.book.BookInfoModel
+import com.project.ibooku.presentation.common.UserError
 import com.project.ibooku.presentation.ui.item.LibraryItem
 
 data class LibraryState(
@@ -16,6 +17,9 @@ data class LibraryState(
 
     // 경로
     val pedestrianPathList: List<LatLng> = listOf(),
+
+    // 안내할 오류
+    val error: UserError? = null,
 
     val isLoading: Boolean = false,
 )

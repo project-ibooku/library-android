@@ -45,6 +45,7 @@ import com.project.ibooku.presentation.ui.base.BaseButton
 import com.project.ibooku.presentation.ui.base.BaseDialog
 import com.project.ibooku.presentation.ui.base.BaseHeader
 import com.project.ibooku.presentation.ui.base.BaseLoadingIndicator
+import com.project.ibooku.presentation.ui.base.ErrorDialog
 import com.project.ibooku.presentation.ui.feature.auth.AuthEvents
 import com.project.ibooku.presentation.ui.feature.auth.AuthViewModel
 import com.project.ibooku.presentation.ui.theme.Gray20
@@ -329,6 +330,12 @@ fun SignUpAuthScreenBody(
             modifier = Modifier.fillMaxSize(),
             isLoading = state.value.isLoading
         )
+
+        state.value.error?.let { error ->
+            ErrorDialog(error = error) {
+                viewModel.onEvent(AuthEvents.RefreshError)
+            }
+        }
     }
 }
 

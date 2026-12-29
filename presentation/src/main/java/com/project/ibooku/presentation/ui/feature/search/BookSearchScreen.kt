@@ -91,6 +91,7 @@ import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.ui.NavItem
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
 import com.project.ibooku.presentation.ui.base.BaseDialog
+import com.project.ibooku.presentation.ui.base.ErrorDialog
 import com.project.ibooku.presentation.ui.theme.Black
 import com.project.ibooku.presentation.ui.theme.DefaultStyle
 import com.project.ibooku.presentation.ui.theme.Gray30
@@ -131,6 +132,12 @@ fun BookSearchScreen(
                         viewModel.onEvent(BookInfoEvents.InfoTextChanged(""))
                     }
                 }
+                bookSearchState.value.error?.let { error ->
+                    ErrorDialog(error = error) {
+                        viewModel.onEvent(BookInfoEvents.RefreshError)
+                    }
+                }
+
                 BookSearchCommonScreen(
                     modifier = Modifier
                         .fillMaxSize()

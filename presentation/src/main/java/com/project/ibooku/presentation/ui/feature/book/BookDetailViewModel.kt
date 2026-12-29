@@ -7,14 +7,15 @@ import com.project.ibooku.core.util.UserSetting
 import com.project.ibooku.domain.usecase.book.GetBookInfoUseCase
 import com.project.ibooku.domain.usecase.review.GetBookReviewListUseCase
 import com.project.ibooku.presentation.common.Datetime
+import com.project.ibooku.presentation.common.toUserError
 import com.project.ibooku.presentation.items.ReviewItem
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.ZoneId
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class BookDetailViewModel @Inject constructor(
@@ -78,6 +79,10 @@ class BookDetailViewModel @Inject constructor(
                 )
             }
 
+            is BookDetailEvents.RefreshError -> {
+                _state.value = _state.value.copy(error = null)
+            }
+
             is BookDetailEvents.RefreshBookDetail -> {
                 _state.value = _state.value.copy(
                     selectedBook = null,
@@ -105,7 +110,7 @@ class BookDetailViewModel @Inject constructor(
                     }
 
                     is Resources.Error -> {
-                        _state.value = _state.value.copy(isLoading = false)
+                        _state.value = _state.value.copy(isLoading = false, error = result.toUserError())
                     }
                 }
             }
@@ -147,7 +152,7 @@ class BookDetailViewModel @Inject constructor(
                     }
 
                     is Resources.Error -> {
-                        _state.value = _state.value.copy(isLoading = false)
+                        _state.value = _state.value.copy(isLoading = false, error = result.toUserError())
                     }
                 }
             }

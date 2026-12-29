@@ -13,13 +13,14 @@ import com.project.ibooku.domain.model.external.KeywordSearchResultItem
 import com.project.ibooku.domain.model.external.KeywordSearchResultModel
 import com.project.ibooku.domain.usecase.book.GetBookSearchResultListUseCase
 import com.project.ibooku.domain.usecase.external.KeywordSearchResultUseCase
+import com.project.ibooku.presentation.common.toUserError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class BookInfoViewModel @Inject constructor(
@@ -86,6 +87,10 @@ class BookInfoViewModel @Inject constructor(
                 getKeywordSearchResult()
             }
 
+            is BookInfoEvents.RefreshError -> {
+                _state.value = _state.value.copy(error = null)
+            }
+
             is BookInfoEvents.InfoRecentKeywordRemoved -> {
                 removeKeywordInPrevKeywordList(event.keyword)
             }
@@ -130,7 +135,7 @@ class BookInfoViewModel @Inject constructor(
                     }
 
                     is Resources.Error -> {
-                        _state.value = _state.value.copy(isSearchLoading = false)
+                        _state.value = _state.value.copy(isSearchLoading = false, error = result.toUserError())
                     }
                 }
             }
