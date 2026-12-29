@@ -8,14 +8,12 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.IvParameterSpec
-import javax.crypto.spec.SecretKeySpec
 
 /**
  * 기기에 저장하는 사용자 정보를 암호화한다.
  *
  * 저장 형식은 `v2:` + Base64(IV + AES-GCM 암호문)이다.
- * 접두어가 없는 값은 소스에 고정된 키로 암호화하던 이전 버전의 값이며, 읽기만 지원한다.
+ * 접두어가 없는 값은 지원하지 않는 이전 버전의 값이므로 읽지 않고 예외를 던진다.
  */
 class EncryptionUtil(private val keyProvider: () -> SecretKey) {
 
@@ -28,7 +26,7 @@ class EncryptionUtil(private val keyProvider: () -> SecretKey) {
     }
 
     fun decrypt(encryptedText: String): String {
-        if (isLegacy(encryptedText)) return decryptLegacy(encryptedText)
+        require(encryptedText.startsWith(PREFIX)) { "지원하지 않는 저장 형식" }
 
         val decoded = Base64.getDecoder().decode(encryptedText.removePrefix(PREFIX))
         val cipher = Cipher.getInstance(TRANSFORMATION)
@@ -40,32 +38,11 @@ class EncryptionUtil(private val keyProvider: () -> SecretKey) {
         return String(cipher.doFinal(decoded, IV_SIZE, decoded.size - IV_SIZE), Charsets.UTF_8)
     }
 
-    fun isLegacy(encryptedText: String): Boolean = !encryptedText.startsWith(PREFIX)
-
-    private fun decryptLegacy(encryptedText: String): String {
-        // android.util.Base64.DEFAULT가 넣은 줄바꿈을 허용하기 위해 MIME 디코더를 쓴다.
-        val decoded = Base64.getMimeDecoder().decode(encryptedText)
-        val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-        cipher.init(
-            Cipher.DECRYPT_MODE,
-            SecretKeySpec(LEGACY_KEY.toByteArray(Charsets.UTF_8), "AES"),
-            IvParameterSpec(decoded, 0, LEGACY_IV_SIZE)
-        )
-        return String(
-            cipher.doFinal(decoded, LEGACY_IV_SIZE, decoded.size - LEGACY_IV_SIZE),
-            Charsets.UTF_8
-        )
-    }
-
     companion object {
         private const val PREFIX = "v2:"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val IV_SIZE = 12
         private const val TAG_BITS = 128
-
-        // 이전 버전이 저장한 값을 읽어 옮기는 데에만 쓴다. 새 값은 이 키로 암호화하지 않는다.
-        private const val LEGACY_KEY = "REMOVED_FIXED_ENCRYPTION_KEY_32B"
-        private const val LEGACY_IV_SIZE = 16
 
         private const val KEYSTORE = "AndroidKeyStore"
         private const val KEY_ALIAS = "ibooku_user_preference"
