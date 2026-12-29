@@ -26,6 +26,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.ui.NavItem
+import com.project.ibooku.presentation.ui.navigateBack
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
 import com.project.ibooku.presentation.ui.base.BaseHeader
 import com.project.ibooku.presentation.ui.base.BaseButton
@@ -51,7 +52,7 @@ fun BookReviewOnboardingScreen(
             ) {
                 BaseHeader(
                     modifier = Modifier.fillMaxWidth(),
-                    onBackPressed = { navController.popBackStack() }
+                    onBackPressed = { navController.navigateBack() }
                 )
                 BookReviewOnboardingBody(
                     modifier = Modifier.weight(1f),

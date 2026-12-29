@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.ui.NavItem
+import com.project.ibooku.presentation.ui.navigateBack
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
 import com.project.ibooku.presentation.ui.base.BaseButton
 import com.project.ibooku.presentation.ui.base.BaseDialog
@@ -76,7 +77,7 @@ fun InputPasswordScreen(
 ) {
     BackHandler {
         viewModel.onEvent(AuthEvents.RefreshPassword)
-        navController.popBackStack()
+        navController.navigateBack()
     }
 
     StatusBarColorsTheme()
@@ -88,7 +89,7 @@ fun InputPasswordScreen(
                 viewModel = viewModel,
                 onBackPressed = {
                     viewModel.onEvent(AuthEvents.RefreshPassword)
-                    navController.popBackStack()
+                    navController.navigateBack()
                 },
                 onPasswordChanged = { newPassword ->
                     viewModel.onEvent(AuthEvents.OnPasswordChanged(newPassword = newPassword))

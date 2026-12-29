@@ -89,6 +89,7 @@ import com.project.ibooku.domain.model.external.KeywordSearchResultItem
 import com.project.ibooku.domain.model.external.KeywordSearchResultModel
 import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.ui.NavItem
+import com.project.ibooku.presentation.ui.navigateBack
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
 import com.project.ibooku.presentation.ui.base.BaseDialog
 import com.project.ibooku.presentation.ui.base.ErrorDialog
@@ -127,7 +128,7 @@ fun BookSearchScreen(
 
                 BackHandler {
                     if (bookSearchState.value.searchKeyword.isEmpty()) {
-                        navController.popBackStack()
+                        navController.navigateBack()
                     } else {
                         viewModel.onEvent(BookInfoEvents.InfoTextChanged(""))
                     }
@@ -150,7 +151,7 @@ fun BookSearchScreen(
                     isSearchLoading = bookSearchState.value.isSearchLoading,
                     isSearched = bookSearchState.value.isSearched,
                     onBackPressed = {
-                        navController.popBackStack()
+                        navController.navigateBack()
                     },
                     onSearch = {
                         if (bookSearchState.value.searchKeyword.isNotEmpty()) {

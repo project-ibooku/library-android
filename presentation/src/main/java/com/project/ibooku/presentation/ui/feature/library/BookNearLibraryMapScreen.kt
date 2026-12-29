@@ -77,6 +77,7 @@ import com.naver.maps.map.overlay.OverlayImage
 import com.project.ibooku.domain.model.book.LoanStatus
 import com.project.ibooku.presentation.R
 import com.project.ibooku.presentation.ui.StatusBarColorsTheme
+import com.project.ibooku.presentation.ui.navigateBack
 import com.project.ibooku.presentation.ui.base.ErrorDialog
 import com.project.ibooku.presentation.ui.item.LibraryItem
 import com.project.ibooku.presentation.ui.theme.Gray20
@@ -148,7 +149,7 @@ fun BookNearLibraryMapScreen(
     BackHandler {
         if (!isPathActivated) {
             viewModel.onEvent(LibraryEvents.RefreshNearLibraryList)
-            navController.popBackStack()
+            navController.navigateBack()
         }
     }
 
