@@ -6,6 +6,6 @@ import javax.inject.Inject
 class GetNearReviewListUseCase @Inject constructor(
     private val reviewRepository: ReviewRepository
 ) {
-    suspend operator fun invoke(email: String, lat: Double, lng: Double) =
-        reviewRepository.getNearReviewList(email = email, lat = lat, lng = lng)
+    suspend operator fun invoke(lat: Double, lng: Double) =
+        reviewRepository.getNearReviewList(lat = lat, lng = lng)
 }

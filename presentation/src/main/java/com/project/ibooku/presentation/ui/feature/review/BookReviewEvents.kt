@@ -16,6 +16,7 @@ sealed class BookReviewEvents {
     data class RecordMapLocation(val lat: Double, val lng: Double): BookReviewEvents()
     data object SkipLocation: BookReviewEvents()
     data object OnErrorPopup: BookReviewEvents()
+    data object OnLoginRequiredPopup: BookReviewEvents()
     data class OnCurrLocationChanged(val lat: Double, val lng: Double): BookReviewEvents()
     data object RequestNearReviewList: BookReviewEvents()
     data class OnReviewSelected(val reviewItem: ReviewItem): BookReviewEvents()

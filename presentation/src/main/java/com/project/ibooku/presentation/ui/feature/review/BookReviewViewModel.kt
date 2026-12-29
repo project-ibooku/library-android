@@ -149,6 +149,12 @@ class BookReviewViewModel @Inject constructor(
                 )
             }
 
+            is BookReviewEvents.OnLoginRequiredPopup -> {
+                _state.value = _state.value.copy(
+                    isLoginRequired = false
+                )
+            }
+
             is BookReviewEvents.ReviewRatingChanged -> {
                 _state.value = _state.value.copy(
                     rating = event.rating
@@ -259,7 +265,6 @@ class BookReviewViewModel @Inject constructor(
         viewModelScope.launch {
             if (_state.value.isbn != null) {
                 writeReviewUseCase(
-                    email = UserSetting.email,
                     isbn = _state.value.isbn!!,
                     content = _state.value.review,
                     point = _state.value.rating,
@@ -281,9 +286,12 @@ class BookReviewViewModel @Inject constructor(
                         }
 
                         is Resources.Error -> {
+                            // 로그인이 만료됐으면 작성 중인 내용을 그대로 두고 다시 로그인하게 한다.
+                            val isLoginRequired = result.httpStatus == 401
                             _state.value = _state.value.copy(
                                 isLoading = false,
-                                isReviewUploadSuccess = false
+                                isLoginRequired = isLoginRequired,
+                                isReviewUploadSuccess = if (isLoginRequired) null else false
                             )
                         }
                     }
@@ -300,7 +308,6 @@ class BookReviewViewModel @Inject constructor(
         viewModelScope.launch {
             if (_state.value.currLocation != null) {
                 getNearReviewListUseCase(
-                    email = UserSetting.email,
                     lat = _state.value.currLocation!!.latitude,
                     lng = _state.value.currLocation!!.longitude
                 ).collect { result ->

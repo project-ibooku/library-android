@@ -112,7 +112,6 @@ class BookDetailViewModel @Inject constructor(
 
             getBookReviewListUseCase(
                 isbn = isbn,
-                email = UserSetting.email,
                 isSpoilerNone = _state.value.isSpoilerExcluded,
                 sortType = "NEW",
             ).collect { result ->

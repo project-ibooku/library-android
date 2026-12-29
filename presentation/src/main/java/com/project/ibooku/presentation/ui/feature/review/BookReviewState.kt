@@ -34,5 +34,7 @@ data class BookReviewState(
     val isSearchLoading: Boolean = false,
 
     // 리뷰 업로드 성공여부
-    val isReviewUploadSuccess: Boolean? = null
+    val isReviewUploadSuccess: Boolean? = null,
+    // 리뷰를 올리려면 다시 로그인해야 하는지 여부
+    val isLoginRequired: Boolean = false
 )

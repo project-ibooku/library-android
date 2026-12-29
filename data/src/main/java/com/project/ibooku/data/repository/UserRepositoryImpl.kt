@@ -1,5 +1,6 @@
 package com.project.ibooku.data.repository
 
+import com.project.ibooku.core.util.AuthSession
 import com.project.ibooku.core.util.Resources
 import com.project.ibooku.data.remote.request.user.ReqLogin
 import com.project.ibooku.data.remote.request.user.ReqSendEmail
@@ -30,11 +31,16 @@ class UserRepositoryImpl @Inject constructor(
                 email = email,
                 password = password
             )
+            // 다른 계정으로 바꿔 로그인할 때 이전 계정의 토큰이 쓰이지 않게 한다.
+            AuthSession.clear()
             val response = userService.postLogin(req)
             response.suspendOnSuccess {
                 if (data == null) {
                     emit(Resources.Loading(false))
                 } else {
+                    if (data.isSuccess) {
+                        AuthSession.start(data.accessToken, data.expiresIn)
+                    }
                     val res = with(data) {
                         UserLoginModel(
                             email = email,
