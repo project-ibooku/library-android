@@ -22,8 +22,6 @@ import com.project.ibooku.presentation.common.toUserError
 import com.project.ibooku.presentation.items.ReviewItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.time.LocalDateTime
-import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -329,10 +327,7 @@ class BookReviewViewModel @Inject constructor(
                                             isbn = it.isbn,
                                             reviewId = it.id,
                                             nickname = it.nickname,
-                                            datetime = LocalDateTime.parse(
-                                                it.createdAt,
-                                                Datetime.serverTimeFormatter
-                                            ).atZone(ZoneId.of("Asia/Seoul")),
+                                            datetime = Datetime.parseServerTime(it.createdAt),
                                             age = Datetime.calculateAge(UserSetting.birth),
                                             rating = it.point,
                                             bookTitle = it.bookName,

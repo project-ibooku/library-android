@@ -803,21 +803,23 @@ fun BookDetailReviewItem(reviewItem: ReviewItem, modifier: Modifier = Modifier) 
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            Text(
-                text = Datetime.getReviewDateTime(
-                    context = LocalContext.current,
-                    targetDateTime = reviewItem.datetime
-                ),
-                color = Gray30,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                fontFamily = notosanskr,
-                style = TextStyle(
-                    platformStyle = PlatformTextStyle(
-                        includeFontPadding = false
+            reviewItem.datetime?.let { datetime ->
+                Text(
+                    text = Datetime.getReviewDateTime(
+                        context = LocalContext.current,
+                        targetDateTime = datetime
+                    ),
+                    color = Gray30,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = notosanskr,
+                    style = TextStyle(
+                        platformStyle = PlatformTextStyle(
+                            includeFontPadding = false
+                        )
                     )
                 )
-            )
+            }
         }
 
         if (reviewItem.review.isNotBlank()) {
