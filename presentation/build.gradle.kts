@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.project.ibooku.presentation"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26
@@ -44,7 +44,7 @@ android {
     }
 
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.2"
+        kotlinCompilerExtensionVersion = libs.versions.composeCompiler.get()
     }
 
     buildFeatures {
@@ -73,6 +73,7 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.material.icons.core)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -82,9 +83,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 
     // Compose
-    implementation(libs.toolbar.compose)
     implementation(libs.androidx.navigation)
-    implementation(libs.accompanist.flowlayout)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
     // Hilt
@@ -100,17 +99,12 @@ dependencies {
     implementation(libs.timber)
 
     // naver map
+    implementation(libs.naver.map.sdk)
     implementation(libs.naver.map.compose)
     implementation(libs.naver.map.location)
 
     // ratingbar
     implementation(libs.ratingbar)
-
-    // WorkManager
-    implementation(libs.work.manager)
-
-    // dataStore
-    implementation(libs.androidx.datastore)
 
     // lottie
     implementation(libs.lottie.compose)
