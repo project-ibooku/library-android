@@ -47,6 +47,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    lint {
+        // Timber 4.x에 포함된 검사기는 현재 AGP와 호환되지 않아 검사 도중 오류(LintError)를 낸다.
+        disable += listOf(
+            "LogNotTimber", "StringFormatInTimber", "ThrowableNotAtBeginning",
+            "BinaryOperationInTimber", "TimberArgCount", "TimberArgTypes",
+            "TimberTagLength", "TimberExceptionLogging"
+        )
+    }
+
     kotlinOptions {
         jvmTarget = JavaVersion.VERSION_17.toString()
     }
