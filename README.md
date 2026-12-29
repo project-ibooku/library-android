@@ -6,8 +6,6 @@
 | --- | --- | --- | --- |
 | <img src="docs/images/login.png" width="200" alt="비밀번호 입력 화면"> | <img src="docs/images/home.png" width="200" alt="홈 화면"> | <img src="docs/images/search.png" width="200" alt="도서 검색 결과 화면"> | <img src="docs/images/detail.png" width="200" alt="도서 상세 화면"> |
 
-> 에뮬레이터(Android 13)에서 로컬 모의 서버의 예시 데이터로 실행한 화면입니다.
-
 ## 주요 기능
 
 - **회원**: 이메일 확인, 인증코드를 이용한 회원가입, 로그인, 자동 로그인
