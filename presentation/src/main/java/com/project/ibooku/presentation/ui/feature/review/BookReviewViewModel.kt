@@ -131,6 +131,8 @@ class BookReviewViewModel @Inject constructor(
             }
 
             is BookReviewEvents.SkipLocation -> {
+                // 지도에서 고른 뒤 돌아와 건너뛴 경우 앞서 고른 위치를 보내지 않는다.
+                _state.value = _state.value.copy(lat = null, lng = null)
                 viewModelScope.launch {
                     saveReview()
                 }
@@ -349,7 +351,7 @@ class BookReviewViewModel @Inject constructor(
                         add(0, keyword)
                     }
                 } else {
-                    prevList.subList(prevList.size - 9, prevList.size).toMutableList().apply {
+                    prevList.take(9).toMutableList().apply {
                         add(0, keyword)
                     }
                 }
