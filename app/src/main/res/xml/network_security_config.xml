@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+
+    <!--
+        국립중앙도서관과 정보나루 응답에 http:// 표지 이미지 주소가 섞여 있어 이미지 서버만 예외로 둔다.
+        서버가 https:// 주소를 주게 되면 이 예외를 지운다.
+    -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">cover.nl.go.kr</domain>
+        <domain includeSubdomains="false">image.aladin.co.kr</domain>
+    </domain-config>
+</network-security-config>
